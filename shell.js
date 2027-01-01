@@ -43,6 +43,7 @@
     { id: 'network', href: 'network.html', label: 'Network & Outage', ic: 'sld' },
     { sec: 'Other pages' },
     { id: 'diagnostic', href: 'https://merastoragedata.github.io/trial/', label: 'Diagnostic Portal', ic: 'gauge2' },
+    { id: 'energy', href: 'https://merastoragedata.github.io/energy-audit/', label: 'Energy Audit', ic: 'bolt' },
   ];
   const pages = NAV.filter(n => n.id), TABS = [['home', 'Home'], ['network', 'Outage'], ['statewide', 'Statewide'], ['weather', 'Weather']];
   const here = () => { if (/network\.html$/.test(location.pathname)) return 'network'; const h = location.hash.replace(/^#\/?/, ''); return pages.some(p => p.id === h) ? h : 'home'; };

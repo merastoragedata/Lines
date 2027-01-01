@@ -45,8 +45,8 @@
     { sec: 'Network study' },
     { id: 'grid', href: 'grid.html', label: 'Grid diagram', ic: 'grid' },
     { id: 'network', href: 'network.html', label: 'Network & Outage', ic: 'sld' },
-    { id: 'diagnostic', href: 'https://merastoragedata.github.io/trial/?signin=1', label: 'Diagnostic Portal', ic: 'gauge2', other: true },
-    { id: 'energy', href: 'https://merastoragedata.github.io/energy-audit/?signin=1', label: 'Energy Audit', ic: 'bolt', other: true },
+    { id: 'diagnostic', href: 'https://merastoragedata.github.io/trial/', label: 'Diagnostic Portal', ic: 'gauge2', other: true },
+    { id: 'energy', href: 'https://merastoragedata.github.io/energy-audit/', label: 'Energy Audit', ic: 'bolt', other: true },
   ];
   const pages = NAV.filter(n => n.id), others = NAV.filter(n => n.other), TABS = [['home', 'Line desk'], ['grid', 'Grid'], ['network', 'Outage'], ['contacts', 'Contacts']];
   const here = () => { const f = location.pathname.match(/(network|grid)\.html$/); if (f) return f[1]; const h = location.hash.replace(/^#\/?/, '').split('/')[0]; return pages.some(p => p.id === h) ? h : 'home'; };

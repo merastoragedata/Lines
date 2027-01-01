@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4F7FB">
+<title>Grid diagram · 400 kV Karjat</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230D9488'/%3E%3Cpath d='M13 4 6 14h5l-1 6 7-10h-5l1-6z' fill='white'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&display=swap">
+<link rel="stylesheet" href="assets/css/app.css?v=20270101c">
+<link rel="stylesheet" href="assets/css/v3.css?v=20270101c">
+<link rel="stylesheet" href="grid.css?v=20270101c">
+<script>(function(d,g){g=function(k){try{return localStorage.getItem(k)}catch(e){}};d.dataset.theme=g('lines.theme')==='dark'?'dark':'light';d.dataset.motion=g('lines.motion')||'on'})(document.documentElement);</script>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="shell">
+<aside class="side" id="side" aria-label="Main navigation"></aside>
+<main class="main gx enter" id="main">
+  <header class="top" data-top="Grid diagram" data-sub="Every 400 kV and 220 kV connection around Karjat, and the main corridors of Maharashtra."></header>
+  <div class="gwork">
+    <section class="card gstage" aria-label="Grid diagram">
+      <div class="gtools">
+        <div class="seg" role="group" aria-label="Area"><button data-view="K">Karjat network</button><button data-view="S">Maharashtra</button></div>
+        <div class="seg" role="group" aria-label="Voltage"><button data-kv="all">Both</button><button data-kv="400">400 kV</button><button data-kv="220">220 kV</button></div>
+        <label class="gck" id="planBox"><input type="checkbox" id="plan" checked> Not charged yet</label>
+        <span class="sp"></span>
+        <input id="find" list="names" placeholder="Find a substation" aria-label="Find a substation" autocomplete="off"><datalist id="names"></datalist>
+        <span class="zm"><button class="btn sm ic" id="zOut" aria-label="Zoom out">−</button><button class="btn sm ic" id="zIn" aria-label="Zoom in">+</button><button class="btn sm" id="zFit">Fit</button><button class="btn sm" id="print">Print</button></span>
+      </div>
+      <svg id="grid" role="group" aria-label="Grid diagram. Use Tab to move between substations."></svg>
+      <div class="legend">
+        <span><i class="k4"></i>400 kV circuit</span><span><i class="k2"></i>220 kV circuit</span><span><i class="pl"></i>not charged yet</span><span><i class="op"></i>normally open</span><span><i class="qq"></i>please confirm</span>
+        <span><b class="n4"></b>400 kV</span><span><b class="n2"></b>220 kV</span><span><b class="nb"></b>400/220 kV</span>
+      </div>
+    </section>
+    <aside class="card gpanel" id="info" aria-live="polite"></aside>
+  </div>
+  <details class="card gnote"><summary>Where this comes from, and what to check</summary><div id="notes"></div></details>
+<footer class="foot">Positions are simplified for reading and are not to scale. Each strand is one circuit. Not an official MSETCL or SLDC drawing.</footer>
+</main>
+<nav class="tabbar" id="tabbar" aria-label="Main"></nav>
+</div>
+<script src="shell.js?v=20270101c"></script>
+<script src="grid-data.js?v=20270101c"></script>
+<script src="grid.js?v=20270101c"></script>
+</body>
+</html>

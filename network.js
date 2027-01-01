@@ -9,9 +9,9 @@
   const f0 = n => Math.abs(Math.round(n)).toLocaleString('en-IN');
 
   let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { /* unreadable: start empty */ }
-  const st = { out: new Set(), groups: new Set(), view: 'sch', kv: 'all', depth: 1, read: saved.read || {}, set: saved.set || {}, when: saved.when || '' };
+  const st = { out: new Set(saved.open || []), groups: new Set(), view: 'sch', kv: 'all', depth: 1, read: saved.read || {}, open: saved.open || [], set: saved.set || {}, when: saved.when || '' };
   let prep, sim;
-  const readCount = () => Object.keys(st.read).length, full = () => readCount() === M.KARJAT.length;
+  const readCount = () => Object.keys(st.read).length + st.open.length, tripped = () => [...st.out].filter(id => !st.open.includes(id)), asRead = () => !tripped().length && st.open.every(id => st.out.has(id)), full = () => readCount() === M.KARJAT.length;
 
   // ---------- geometry
   const geo = {};
@@ -65,7 +65,7 @@
   }
 
   // ---------- pan and zoom
-  const FIT = { sch: [10, 0, 1620, 1030], geo: [0, -70, 1640, 1050] }, KAR = { sch: [560, 20, 760, 740], geo: [440, 200, 620, 460] };
+  const FIT = { sch: [10, 0, 1620, 1070], geo: [0, -70, 1640, 1050] }, KAR = { sch: [560, 20, 760, 740], geo: [440, 200, 620, 460] };
   let vb = FIT.sch.slice(), vbTo = null, moved = false; const ptr = new Map();
   // labels grow as the picture shrinks, so they stay readable
   const setVb = () => { svg.setAttribute('viewBox', vb.join(' ')); const s = Math.min(svg.clientWidth / vb[2], svg.clientHeight / vb[3]); svg.style.setProperty('--lab', Math.min(1.4, Math.max(1, 0.78 / (s || 1))).toFixed(2)); };
@@ -111,15 +111,15 @@
     requestAnimationFrame(tick);
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
-  function label(o) { if (o.txt) o.txt.textContent = o.g.classList.contains('out') ? 'TRIPPED' : f0(o.mw); }
+  function label(o) { if (o.txt) o.txt.textContent = o.g.classList.contains('out') ? (st.open.includes(o.l.id) ? 'OUT' : 'TRIPPED') : f0(o.mw); }
 
   // ---------- study
-  function calibrate() { prep = M.prepare(st.read); }
+  function calibrate() { prep = M.prepare(st.read, st.open); }
   const cls = p => p > 100 ? 'ov' : p >= 70 ? 'wa' : 'ok';
   const pct = (id, mw) => M.loading(M.byId[id], mw, st.set);
   function confidence(id) {
     const r = sim.res[id], l = M.byId[id]; if (r.after === undefined) return '';
-    return l.karjat && !l.group && full() && !st.groups.size && (r.hi - r.lo) / M.rating(l, st.set) < 0.12 ? 'Likely' : 'Guessing';
+    return l.karjat && !l.group && full() && !st.open.includes(id) && !st.groups.size && (r.hi - r.lo) / M.rating(l, st.set) < 0.12 ? 'Likely' : 'Guessing';
   }
   function update() {
     // a tripped element that is no longer part of the network cannot stay on the list
@@ -135,14 +135,14 @@
     M.BUSES.forEach(b => { const c = BS[b.id].g.classList; c.toggle('dark', dark.has(b.id)); c.toggle('plan', b.planned && !st.groups.has(b.id)); c.toggle('fade', st.kv !== 'all' && String(b.kv) !== st.kv); });
     const s = $('#source');
     s.className = 'mx-src' + (full() ? '' : ' warn');
-    const say = full() ? `Using your Karjat readings${st.when ? ', saved ' + st.when : ''}. Far-end flows are still estimates.`
+    const say = full() ? `Karjat readings of ${Lines.esc(st.when || 'an unknown time')}. They hold for that moment only, not as usual loading. Far-end flows are estimates.`
       : readCount() ? `Using ${readCount()} of ${M.KARJAT.length} Karjat readings. The rest are made-up example values.`
         : 'Example loading, not real. Enter Karjat readings under Loading before you trust any number here.';
     s.innerHTML = Lines.icon(full() ? 'check' : 'alert') + `<span>${say}</span>`;
     outPanel(); rankPanel(); wake();
   }
   function toggle(id) {
-    const l = M.byId[id]; if (!shown(l)) { flash(`${l.name} is not charged yet. Switch it on under "Not charged yet".`); tab('out'); return; }
+    const l = M.byId[id]; if (!shown(l)) { flash(`${l.name} is ${M.GROUPS.find(g => g.id === l.group).open ? 'generally open. Close it under "Normally open".' : 'not charged yet. Switch it on under "Not charged yet".'}`); tab('out'); return; }
     if (st.out.has(id)) st.out.delete(id); else { st.out.add(id); spark(id); }
     update();
   }
@@ -159,10 +159,11 @@
   // ---------- tooltip
   const tip = $('#tip');
   const dirText = (l, mw) => { const a = M.BUSES[M.busIx[l.from]], b = M.BUSES[M.busIx[l.to]]; return l.kind === 'ict' ? (mw >= 0 ? '400 → 220 kV' : '220 → 400 kV') : `${(mw >= 0 ? a : b).name} → ${(mw >= 0 ? b : a).name}`; };
-  const SRC = { both: 'Diagram and map agree', diagram: 'Your diagram only', map: 'Power map only', equiv: 'Simplified, not a surveyed element' };
+  const SRC = { both: 'Diagram and map agree', diagram: 'Your diagram only', map: 'Power map only', sldc: 'SLDC screen', sheet: '220 kV sheet of 31.07.2024', equiv: 'Simplified, not a surveyed element' };
   function showTip(l, e) {
     const r = sim.res[l.id], lines = [];
-    if (!shown(l)) lines.push('Not charged yet');
+    if (!shown(l)) lines.push(M.GROUPS.find(g => g.id === l.group).open ? 'Generally open' : 'Not charged yet');
+    else if (st.out.has(l.id) && st.open.includes(l.id)) lines.push('Was out of service at the reading. Tap to close it.');
     else if (st.out.has(l.id)) lines.push('Tripped. Tap to restore.');
     else {
       lines.push(`${f0(r.after)} MW, ${Math.round(pct(l.id, r.after))} % loaded`, dirText(l, r.after));
@@ -184,54 +185,56 @@
     const r = sim.res[id], l = M.byId[id], out = st.out.has(id), p = out ? 0 : pct(id, r.after), b = r.before === undefined ? null : pct(id, r.before);
     const range = !out && Math.round(r.hi - r.lo) > 5 ? `, range ${Math.round(Math.min(Math.abs(r.lo), Math.abs(r.hi)))} to ${Math.round(Math.max(Math.abs(r.lo), Math.abs(r.hi)))}` : '';
     const crosses = !out && r.lo < 0 && r.hi > 0, rev = !out && r.before !== undefined && Math.abs(r.before) > 5 && Math.abs(r.after) > 5 && r.before * r.after < 0;
-    return `<button class="el" data-trip="${id}" aria-pressed="${out}"><span class="t"><span class="nm">${short(id)}</span><span class="v ${out ? 'ov' : cls(p)}">${out ? 'TRIPPED' : f0(r.after) + ' MW · ' + Math.round(p) + ' %'}</span></span>
+    return `<button class="el" data-trip="${id}" aria-pressed="${out}"><span class="t"><span class="nm">${short(id)}</span><span class="v ${out ? 'ov' : cls(p)}">${out ? (st.open.includes(id) ? 'OUT' : 'TRIPPED') : f0(r.after) + ' MW · ' + Math.round(p) + ' %'}</span></span>
       <span class="meter ${cls(p)}" style="display:block"><i style="width:${Math.min(100, p)}%"></i>${b === null ? '' : `<u style="left:${Math.min(99, b)}%"></u>`}</span>
-      <small>${out ? 'Tap to restore' : `${dirText(l, r.after)}${st.out.size || st.groups.size ? (r.before === undefined ? '' : `, was ${f0(r.before)} MW`) : ''}${crosses ? ', direction uncertain' : range}${rev ? ', direction reversed' : ''} [${confidence(id)}]`}</small></button>`;
+      <small>${out ? (st.open.includes(id) ? 'Out of service at the reading. Tap to see it closed' : 'Tap to restore') : `${dirText(l, r.after)}${!asRead() || st.groups.size ? (r.before === undefined ? '' : `, was ${f0(r.before)} MW`) : ''}${crosses ? ', direction uncertain' : range}${rev ? ', direction reversed' : ''} [${confidence(id)}]`}</small></button>`;
   }
   function outPanel() {
     const act = M.inService([...st.groups], []).filter(l => l.karjat).map(l => l.id);
     const live = act.filter(id => !st.out.has(id)), over = live.filter(id => pct(id, sim.res[id].after) > 100), near = live.filter(id => { const p = pct(id, sim.res[id].after); return p >= 70 && p <= 100; });
     const far = M.LINES.filter(l => !l.karjat && l.src !== 'equiv' && sim.res[l.id].after !== undefined && pct(l.id, sim.res[l.id].after) > 100);
-    const moved = st.out.size ? live.map(id => ({ id, d: Math.abs(sim.res[id].after) - Math.abs(sim.res[id].before || 0) })).sort((a, b) => b.d - a.d)[0] : null;
+    const moved = tripped().length ? live.map(id => ({ id, d: Math.abs(sim.res[id].after) - Math.abs(sim.res[id].before || 0) })).sort((a, b) => b.d - a.d)[0] : null;
     const darkN = sim.dark.map(id => M.BUSES[M.busIx[id]].name);
     let k = 'ok', h, t;
     if (darkN.length) { k = 'ov'; h = `${darkN.join(', ')} loses supply`; t = `About ${f0(sim.lost)} MW of assumed load is cut off.`; }
     else if (over.length) { k = 'ov'; h = `${over.length} Karjat element${over.length > 1 ? 's' : ''} overloaded`; t = over.map(short).join(', '); }
     else if (near.length) { k = 'wa'; h = 'Within rating, but tight'; t = near.map(short).join(', ') + ' above 70 %.'; }
-    else { h = st.out.size ? 'No Karjat element overloads' : 'All elements in service'; t = st.out.size ? 'Remaining elements stay under 70 %.' : 'Trip something to see the shift.'; }
+    else { h = !asRead() ? 'No Karjat element overloads' : st.open.length ? 'As at the reading' : 'All elements in service'; t = !asRead() ? 'Remaining elements stay under 70 %.' : 'Trip something to see the shift.'; }
     if (moved && moved.d > 1) t += ` Biggest pick-up: ${short(moved.id)}, +${f0(moved.d)} MW.`;
     if (far.length) t += ` Beyond Karjat, ${far.length} line${far.length > 1 ? 's' : ''} may also exceed rating [Guessing].`;
     const P = [['Girawali 1', ['karjat4-girawali4-1']], ['Both Girawali', ['karjat4-girawali4-1', 'karjat4-girawali4-2']], ['Both Lonikand', ['karjat4-lonikand2-1', 'karjat4-lonikand2-2']], ['ICT 1', ['ict-karjat4-1']], ['Both ICTs', ['ict-karjat4-1', 'ict-karjat4-2']], ['Both Jeur', ['karjat2-jeur-1', 'karjat2-jeur-2']]]
-      .filter(([, ids]) => ids.every(id => act.includes(id)));
+      .filter(([, ids]) => ids.every(id => act.includes(id) && !st.open.includes(id)));
     const focus = document.activeElement && document.activeElement.dataset, keep = focus && (focus.trip ? `[data-trip="${focus.trip}"]` : focus.group ? `[data-group="${focus.group}"]` : '');
-    const other = [...st.out].filter(id => !M.byId[id].karjat);
+    const other = tripped().filter(id => !M.byId[id].karjat);
     $('#p-out').innerHTML = `${msg ? `<p class="bal" role="status">${msg}</p>` : ''}<div class="verdict ${k}" aria-live="polite"><b>${h}</b><span>${t}</span></div>
-      <div class="chips">${P.map(([n, ids]) => `<button class="btn sm ${ids.length === st.out.size && ids.every(i => st.out.has(i)) ? 'on' : ''}" data-set="${ids.join(',')}">${n}</button>`).join('')}${st.out.size ? '<button class="btn sm pri" data-clear>Restore all</button>' : ''}</div>
+      <div class="chips">${P.map(([n, ids]) => `<button class="btn sm ${ids.length === tripped().length && ids.every(i => st.out.has(i)) ? 'on' : ''}" data-set="${ids.join(',')}">${n}</button>`).join('')}${asRead() ? '' : '<button class="btn sm pri" data-clear>Back to the reading</button>'}</div>
       ${other.length ? `<h2>Tripped elsewhere</h2>${other.map(id => `<button class="el" data-trip="${id}"><span class="t"><span class="nm">${short(id)}</span><span class="v ov">TRIPPED</span></span><small>Tap to restore</small></button>`).join('')}` : ''}
       <h2>Karjat elements</h2><p>Bar is loading now. The upright mark is before the trip.</p>${act.map(rowHtml).join('')}
-      <h2>Not charged yet</h2>${M.GROUPS.map(g => `<label class="sw"><input type="checkbox" data-group="${g.id}" ${st.groups.has(g.id) ? 'checked' : ''}><span>${g.name}<small>${g.note}</small></span></label>`).join('')}`;
+      ${[['Not charged yet', false], ['Normally open', true]].map(([h, o]) => `<h2>${h}</h2>${M.GROUPS.filter(g => !!g.open === o).map(g => `<label class="sw"><input type="checkbox" data-group="${g.id}" ${st.groups.has(g.id) ? 'checked' : ''}><span>${g.name}<small>${g.note}</small></span></label>`).join('')}`).join('')}`;
     if (keep) { const e = $('#p-out ' + keep); if (e) e.focus({ preventScroll: true }); }
   }
   $('#p-out').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.trip) toggle(b.dataset.trip);
     else if (b.dataset.set) apply(b.dataset.set.split(','));
-    else if ('clear' in b.dataset) { st.out.clear(); update(); }
+    else if ('clear' in b.dataset) { st.out = new Set(st.open); update(); }
   });
   $('#p-out').addEventListener('change', e => { const g = e.target.dataset.group; if (!g) return; if (e.target.checked) st.groups.add(g); else st.groups.delete(g); update(); });
   for (const n of ['pointerover', 'pointerout']) $('#p-out').addEventListener(n, e => { const b = e.target.closest('[data-trip]'); if (b) LN[b.dataset.trip].g.classList.toggle('hot', n === 'pointerover'); });
-  function apply(ids) { st.out = new Set(ids); ids.forEach(spark); update(); look(KAR[st.view]); }
+  function apply(ids) { st.out = new Set([...st.open, ...ids]); ids.forEach(spark); update(); look(KAR[st.view]); }
 
   function loadPanel() {
     const f = id => {
-      const l = M.byId[id], v = st.read[id], ictL = l.kind === 'ict', has = v !== undefined;
+      const l = M.byId[id], v = st.read[id], ictL = l.kind === 'ict', has = v !== undefined, off = st.open.includes(id);
       // model sign: + leaves Karjat (lines) or 400 -> 220 (ICT). Most 400 kV readings are imports, 220 kV exports.
       const fwd = has ? v >= 0 : ictL || l.kv === 220 || l.to === 'lonikand2';
-      return `<div class="fld"><label for="r-${id}">${short(id)}</label><input type="number" id="r-${id}" data-id="${id}" min="0" step="any" inputmode="decimal" placeholder="MW" value="${has ? Math.abs(v) : ''}">
-        <select id="d-${id}" aria-label="Direction, ${short(id)}"><option value="1" ${fwd ? 'selected' : ''}>${ictL ? '400 → 220' : 'from Karjat'}</option><option value="-1" ${fwd ? '' : 'selected'}>${ictL ? '220 → 400' : 'into Karjat'}</option></select></div>`;
+      return `<div class="fld"><label for="r-${id}">${short(id)}</label><input type="number" id="r-${id}" data-id="${id}" min="0" step="any" inputmode="decimal" placeholder="MW" value="${has ? Math.abs(v) : ''}" ${off ? 'disabled' : ''}>
+        <select id="d-${id}" aria-label="Direction, ${short(id)}"><option value="1" ${fwd && !off ? 'selected' : ''}>${ictL ? '400 → 220' : 'from Karjat'}</option><option value="-1" ${fwd || off ? '' : 'selected'}>${ictL ? '220 → 400' : 'into Karjat'}</option><option value="0" ${off ? 'selected' : ''}>out of service</option></select></div>`;
     };
     const s = (k, n, d) => `<div class="fld two"><label for="s-${k}">${n}</label><input type="number" id="s-${k}" data-set="${k}" min="0" step="any" value="${st.set[k] || ''}" placeholder="${d}"></div>`;
-    $('#p-load').innerHTML = `<h2>Karjat readings</h2><p>Use readings from the same moment. They are saved in this browser only and never uploaded.</p>
+    $('#p-load').innerHTML = `<h2>Karjat readings</h2><p>One moment only: take every reading at the same time. They are saved in this browser and never uploaded.</p>
+      <div class="acts" style="margin:0 0 10px"><button class="btn sm" id="openFile">Open a reading file</button><button class="btn sm" id="saveFile" ${readCount() ? '' : 'disabled'}>Save as a file</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+      <div class="fld two"><label for="when">Time of reading</label><input type="text" id="when" value="${Lines.esc(st.when)}" placeholder="now"></div>
       ${M.KARJAT.map(f).join('')}<div id="bal" class="bal" role="status"></div>
       <h2>Voltage and ratings</h2><p>Leave blank to use the typical value shown.</p>
       ${s('v400', '400 kV bus voltage (kV)', 400)}${s('v220', '220 kV bus voltage (kV)', 220)}${s('pf', 'Power factor', 0.98)}${s('l400', '400 kV line rating (MVA)', 874)}${s('l220', '220 kV line rating (MVA)', 213)}${s('ict', 'ICT rating (MVA)', 501)}
@@ -239,28 +242,44 @@
     balance();
   }
   function formRead() {
-    const r = {}; $('#p-load').querySelectorAll('[data-id]').forEach(i => { const v = parseFloat(i.value); if (i.value !== '' && Number.isFinite(v)) r[i.dataset.id] = Math.abs(v) * +$('#d-' + CSS.escape(i.dataset.id)).value; }); return r;
+    const r = {}; $('#p-load').querySelectorAll('[data-id]').forEach(i => { const v = parseFloat(i.value); if ($('#d-' + CSS.escape(i.dataset.id)).value === '0') return; if (i.value !== '' && Number.isFinite(v)) r[i.dataset.id] = Math.abs(v) * +$('#d-' + CSS.escape(i.dataset.id)).value; }); return r;
   }
+  const formOpen = () => M.KARJAT.filter(id => $('#d-' + CSS.escape(id)).value === '0');
   function balance() {
+    M.KARJAT.forEach(id => { $('#r-' + CSS.escape(id)).disabled = $('#d-' + CSS.escape(id)).value === '0'; });
     const r = formRead(), s = p => M.KARJAT.filter(p), b = $('#bal'), l = id => M.byId[id];
     const n4 = s(id => l(id).kv === 400 && l(id).kind === 'line'), nT = s(id => l(id).kind === 'ict'), n2 = s(id => l(id).kv === 220);
+    formOpen().forEach(id => { r[id] = 0; });
     const all = a => a.every(id => r[id] !== undefined), sum = a => a.reduce((t, id) => t + r[id], 0);
     if (!all([...n4, ...nT, ...n2])) { b.textContent = `${Object.keys(r).length} of ${M.KARJAT.length} entered. The balance check runs once all are in.`; b.className = 'bal'; return; }
     const e4 = sum(n4) + sum(nT), e2 = sum(n2) - sum(nT), bad = Math.max(Math.abs(e4), Math.abs(e2)) > 25;
     b.textContent = bad ? `Readings do not balance: 400 kV bus off by ${f0(e4)} MW, 220 kV bus off by ${f0(e2)} MW. Check a direction or a value.` : `Balanced: 400 kV bus within ${f0(e4)} MW, 220 kV bus within ${f0(e2)} MW.`;
     b.className = 'bal ' + (bad ? 'wa' : 'ok');
   }
-  function store() { try { localStorage.setItem(KEY, JSON.stringify({ read: st.read, set: st.set, when: st.when })); return true; } catch (e) { return false; } }
-  $('#p-load').addEventListener('input', balance);
+  function store() { try { localStorage.setItem(KEY, JSON.stringify({ read: st.read, open: st.open, set: st.set, when: st.when })); return true; } catch (e) { return false; } }
+  $('#p-load').addEventListener('input', e => { if (e.target.id !== 'file' && e.target.id !== 'when') { if (e.target.dataset.id && $('#when').value === st.when) $('#when').value = ''; balance(); } }); // a changed value is a new reading, so the old time goes
+  // a reading file holds real loading: it is opened from the user's own disk and never sent anywhere
+  $('#p-load').addEventListener('change', async e => {
+    if (e.target.id !== 'file' || !e.target.files[0]) return;
+    try {
+      const j = JSON.parse(await e.target.files[0].text()), ok = M.KARJAT, num = o => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => Number.isFinite(v)));
+      if (j.kind !== 'karjat-reading') throw 0;
+      const read = num(j.read); st.open = ok.filter(id => (j.open || []).includes(id)); st.read = Object.fromEntries(Object.entries(read).filter(([id]) => ok.includes(id) && !st.open.includes(id)));
+      st.set = Object.fromEntries(Object.entries(num(j.set)).filter(([k, v]) => ['v400', 'v220', 'pf', 'l400', 'l220', 'ict'].includes(k) && v > 0)); st.when = String(j.when || '').slice(0, 60); st.out = new Set(st.open);
+      store(); calibrate(); loadPanel(); update(); Lines.toast(`Reading of ${st.when || 'an unknown time'} is in use.`);
+    } catch (x) { $('#bal').textContent = 'This is not a Karjat reading file.'; $('#bal').className = 'bal ov'; }
+  });
   $('#p-load').addEventListener('click', e => {
+    if (e.target.id === 'openFile') $('#file').click();
+    if (e.target.id === 'saveFile') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ kind: 'karjat-reading', when: st.when, read: st.read, open: st.open, set: st.set }, null, 1)], { type: 'application/json' })); a.download = `karjat-reading ${(st.when || 'undated').replace(/[^\w .-]/g, '-')}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
     if (e.target.id === 'save') {
       const bad = [...$('#p-load').querySelectorAll('[data-set]')].find(i => i.value !== '' && !(parseFloat(i.value) > 0) || (i.dataset.set === 'pf' && parseFloat(i.value) > 1));
       if (bad) { $('#bal').textContent = 'Voltage and ratings must be above zero, and power factor no more than 1.'; $('#bal').className = 'bal ov'; bad.focus(); return; }
-      st.read = formRead(); st.set = {}; $('#p-load').querySelectorAll('[data-set]').forEach(i => { if (i.value !== '') st.set[i.dataset.set] = parseFloat(i.value); });
-      st.when = new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }); const ok = store();
-      calibrate(); update(); tab('out'); if (!ok) flash('Readings are in use, but this browser would not save them.');
+      st.read = formRead(); st.open = formOpen(); st.out = new Set(st.open); st.set = {}; $('#p-load').querySelectorAll('[data-set]').forEach(i => { if (i.value !== '') st.set[i.dataset.set] = parseFloat(i.value); });
+      const at = $('#when').value.trim(); st.when = at || new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }); const ok = store();
+      calibrate(); loadPanel(); update(); tab('out'); if (!ok) flash('Readings are in use, but this browser would not save them.');
     }
-    if (e.target.id === 'wipe') { st.read = {}; st.set = {}; st.when = ''; try { localStorage.removeItem(KEY); } catch (x) { /* nothing stored */ } calibrate(); loadPanel(); update(); }
+    if (e.target.id === 'wipe') { st.read = {}; st.open = []; st.out = new Set(); st.set = {}; st.when = ''; try { localStorage.removeItem(KEY); } catch (x) { /* nothing stored */ } calibrate(); loadPanel(); update(); }
   });
 
   function rankPanel() {
@@ -275,7 +294,9 @@
   function checkPanel() {
     const uniq = s => { const seen = new Set(); return M.LINES.filter(l => l.src === s && l.kind === 'line' && !seen.has(l.from + l.to) && seen.add(l.from + l.to)); };
     const item = l => `<div class="chk">${l.name.replace(/ ckt \d| \(loop\)/g, '')}${l.n > 1 ? ` (${l.n} ckt)` : ''}${l.group ? ', not charged' : ''}${l.note ? `<span>${l.note}</span>` : ''}</div>`;
-    $('#p-chk').innerHTML = `<p>Your diagrams compared with the MSETCL power map dated 25.09.2025. Where they disagree, the study follows your diagram.</p>
+    $('#p-chk').innerHTML = `<p>Your diagrams compared with the MSETCL power map dated 25.09.2025. The SLDC screens and the 220 kV sheet of 31.07.2024 settle most differences, and the study now follows them.</p>
+      <h2>Corrected from the SLDC screens</h2>${uniq('sldc').map(item).join('')}
+      <h2>Corrected from the 220 kV sheet</h2>${uniq('sheet').map(item).join('')}
       <h2>On your diagram, not confirmed by the map</h2>${uniq('diagram').map(item).join('')}
       <h2>On the map, missing from your diagram</h2>${uniq('map').map(item).join('')}
       <h2>Locations moved</h2><p>These pins on the Lines portal were far from their map position. The new pins are read off the map and may be 10 to 20 km out.</p>

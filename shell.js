@@ -9,6 +9,7 @@
     home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
     edit: '<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/>',
     report: '<path d="M4 20V4"/><path d="M4 20h16"/><path d="M8 16v-5M12 16V8M16 16v-3"/>',
+    grid: '<path d="M3 7h7M14 7h7M8 17h9"/><path d="M6 7v4h5v6M18 7v4h-4v6"/>',
     bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/>',
     cog: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
     spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
@@ -42,13 +43,13 @@
     { id: 'weather', href: 'index.html#/weather', label: 'Weather', ic: 'cloud' },
     { id: 'substations', href: 'index.html#/substations', label: 'Substations', ic: 'map' },
     { sec: 'Network study' },
+    { id: 'grid', href: 'grid.html', label: 'Grid diagram', ic: 'grid' },
     { id: 'network', href: 'network.html', label: 'Network & Outage', ic: 'sld' },
-    { sec: 'Other pages' },
-    { id: 'diagnostic', href: 'https://merastoragedata.github.io/trial/', label: 'Diagnostic Portal', ic: 'gauge2' },
-    { id: 'energy', href: 'https://merastoragedata.github.io/energy-audit/', label: 'Energy Audit', ic: 'bolt' },
+    { id: 'diagnostic', href: 'https://merastoragedata.github.io/trial/', label: 'Diagnostic Portal', ic: 'gauge2', other: true },
+    { id: 'energy', href: 'https://merastoragedata.github.io/energy-audit/', label: 'Energy Audit', ic: 'bolt', other: true },
   ];
-  const pages = NAV.filter(n => n.id), TABS = [['home', 'Line desk'], ['network', 'Outage'], ['contacts', 'Contacts'], ['weather', 'Weather']];
-  const here = () => { if (/network\.html$/.test(location.pathname)) return 'network'; const h = location.hash.replace(/^#\/?/, '').split('/')[0]; return pages.some(p => p.id === h) ? h : 'home'; };
+  const pages = NAV.filter(n => n.id), others = NAV.filter(n => n.other), TABS = [['home', 'Line desk'], ['grid', 'Grid'], ['network', 'Outage'], ['contacts', 'Contacts']];
+  const here = () => { const f = location.pathname.match(/(network|grid)\.html$/); if (f) return f[1]; const h = location.hash.replace(/^#\/?/, '').split('/')[0]; return pages.some(p => p.id === h) ? h : 'home'; };
   const link = n => `<a href="${n.href}" data-id="${n.id}">${icon(n.ic)}<span>${esc(n.label)}</span></a>`;
 
   // ---------- day / dark and animations. Own keys: the other portals on this address must not change the look here.
@@ -89,7 +90,7 @@
     document.addEventListener('keydown', key); document.body.append(m); mount(m, close); ($('input,a,button', m) || m.firstElementChild).focus(); return close;
   }
   function moreSheet() {
-    modal(`<div class="sheet"><div class="grab" aria-hidden="true"></div><h3>All pages</h3><div class="sheet-g">${pages.map(n => link(n).replace('<a ', '<a data-close ')).join('')}</div>
+    modal(`<div class="sheet"><div class="grab" aria-hidden="true"></div><h3>Other pages</h3><div class="sheet-g two">${others.map(n => link(n).replace('<a ', '<a data-close ')).join('')}</div><h3>All pages</h3><div class="sheet-g">${pages.filter(n => !n.other).map(n => link(n).replace('<a ', '<a data-close ')).join('')}</div>
       <div class="row" style="gap:8px;margin-top:12px"><button class="btn" style="flex:1" data-act="theme" data-long="1"></button><button class="btn" style="flex:1" data-act="motion" data-long="1"></button></div></div>`, 'All pages', m => m.classList.add('as-sheet'));
     paint();
   }
@@ -112,7 +113,8 @@
 
   // ---------- frame
   $('#side').innerHTML = `<div class="side-in"><div class="brand"><div class="logo">${icon('bolt')}</div><div><b>Karjat 400 kV</b><small>Lines</small></div></div>
-    <nav class="nav" aria-label="Pages"><span class="ind" aria-hidden="true"></span>${NAV.map(n => n.sec ? `<div class="sec">${n.sec}</div>` : link(n)).join('')}</nav></div>`;
+    <nav class="nav" aria-label="Pages"><span class="ind" aria-hidden="true"></span>${NAV.filter(n => !n.other).map(n => n.sec ? `<div class="sec">${n.sec}</div>` : link(n)).join('')}</nav>
+    <nav class="others" aria-label="Other pages"><div class="sec">Other pages</div>${others.map(link).join('')}</nav></div>`;
   $('#tabbar').innerHTML = TABS.map(([id, label]) => link({ ...pages.find(p => p.id === id), label })).join('') + `<a href="#" role="button" data-act="more" data-id="more">${icon('menu')}<span>More</span></a>`;
   function mark() {
     const id = here(), tab = TABS.some(t => t[0] === id) ? id : 'more'; document.body.dataset.page = id;

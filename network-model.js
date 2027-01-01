@@ -5,6 +5,8 @@
      both    = prepared connectivity diagram AND MSETCL power map (25.09.2025) agree
      diagram = prepared diagram only, the map differs, shows nothing, or is too crowded to trace
      map     = power map only, missing from the prepared diagram
+     sldc    = SLDC 400 kV screens (05.09.2025, 14.11.2025)
+     sheet   = MSETCL 220 kV single line diagram of 31.07.2024
      equiv   = simplification made here, not a real single line
    No real loading is stored in this file. Injections below are illustrative. */
 (function (root, factory) {
@@ -24,13 +26,15 @@
   const B = {
     kalwa:      ['Kalwa', 400, 70, 160, 19.167, 72.994, -700, 0.010],
     kharghar:   ['Kharghar', 400, 190, 80, 19.038, 73.062, -500, 0.015],
-    punepg:     ['Pune PG', 400, 260, 200, 18.795, 73.697, -200, 0.010],
+    vikhroli:   ['Vikhroli', 400, 130, 250, 19.110, 72.930, -500, 0],
+    punepg:     ['Talegaon PG', 400, 260, 200, 18.795, 73.697, -200, 0.010],
     chakan:     ['Chakan', 400, 390, 110, 18.740, 73.841, -400, 0],
     lonikand1:  ['Lonikand I', 400, 500, 220, 18.637, 74.020, -750, 0.020],
     lonikand2:  ['Lonikand II', 400, 640, 220, 18.640, 74.060, -500, 0],
     karjat4:    ['400 kV KARJAT', 400, 900, 330, 18.449, 74.746, 0, 0],
     girawali4:  ['Girawali', 400, 1240, 310, 18.747, 76.458, 0, 0],
-    parlipg:    ['Parli PG', 400, 1330, 130, 18.800, 76.300, 900, 0.006],
+    newkoyna:   ['New Koyna', 400, 70, 570, 17.400, 73.740, 0, 0.012],
+    parlipg:    ['New Parli PG', 400, 1330, 130, 18.800, 76.300, 900, 0.006],
     kumbhargaon:['Kumbhargaon', 400, 1420, 330, 19.221, 77.167, -250, 0],
     chandrapur1:['Chandrapur I', 400, 1470, 150, 19.960, 79.290, 900, 0],
     chandrapur2:['Chandrapur II', 400, 1570, 250, 20.030, 79.270, 1400, 0.012],
@@ -67,13 +71,15 @@
     barshi:     ['Barshi', 220, 1190, 530, 18.250, 75.701, -90, 0],
     osmanabad:  ['Osmanabad', 220, 1290, 590, 18.137, 76.068, -100, 0],
     tuljapur:   ['Tuljapur', 220, 1230, 700, 17.953, 76.026, -60, 0],
+    solapurpg2: ['Solapur PG (Chincholi)', 220, 1160, 980, 17.770, 75.935, -120, 0],
     solapurs2:  ['Solapur S2 (Bale)', 220, 1130, 780, 17.707, 75.879, -190, 0],
     lamboti2:   ['Lamboti', 220, 1000, 780, 17.777, 75.735, -60, 0],
     karkambh:   ['Karkambh', 220, 985, 695, 17.895, 75.330, -40, 0],
     tembhurni:  ['Tembhurni', 220, 885, 675, 18.039, 75.169, -60, 0],
     malinagar:  ['Malinagar', 220, 850, 755, 17.903, 75.074, -50, 0],
     bhalwani:   ['Bhalwani', 220, 770, 840, 17.761, 75.272, -40, 0],
-    pandharpur: ['Pandharpur I & II', 220, 885, 850, 17.655, 75.325, -80, 0],
+    pandharpur: ['Pandharpur', 220, 885, 850, 17.655, 75.325, -80, 0],
+    pandharw:   ['Pandharpur (Bhalwani side)', 220, 800, 920, 17.655, 75.325, -40, 0],
     karad2:     ['Karad', 220, 200, 780, 17.303, 74.140, -200, 0]
   };
   const BUSES = Object.entries(B).map(([id, a]) => ({ id, name: a[0], kv: a[1], x: a[2], y: a[3], lat: a[4], lon: a[5], inj: a[6], tie: a[7], planned: !!a[8] }));
@@ -97,7 +103,7 @@
   function ict(from, to, n, pct, mva, known) {
     for (let i = 1; i <= n; i++) LINES.push({
       id: 'ict-' + from + '-' + i, from, to, ckt: i, n, kind: 'ict', kv: 400, pct, mva, src: known ? 'both' : 'equiv', karjat: !!known, km: 0, group: null, replacedBy: null, via: null,
-      note: known ? 'Nameplate: 3 × 167 MVA, measured HV-IV impedance 12.70 %' : 'Assumed 2 × 500 MVA, 12.5 %',
+      note: known ? 'Nameplate: 3 × 167 MVA, measured HV-IV impedance 12.70 %' : `Assumed ${n} × ${mva} MVA, 12.5 %`,
       name: known ? 'Karjat ICT ' + i : B[from][0] + ' ICT ' + i + ' (assumed)'
     });
   }
@@ -113,21 +119,20 @@
   ln('karjat2', 'jeur', 2, 'both', { km: 50.69, label: '220 kV Karjat – Jeur' });
   // ---- 400 kV
   ln('lonikand1', 'lonikand2', 2, 'both');
-  const dense = { note: 'The map is too crowded here to trace this line.' };
-  ln('lonikand1', 'chakan', 1, 'diagram', dense); ln('chakan', 'punepg', 1, 'diagram', dense); ln('lonikand1', 'punepg', 1, 'diagram', dense);
-  ln('punepg', 'kharghar', 1, 'diagram', dense); ln('punepg', 'kalwa', 1, 'diagram', dense); ln('kharghar', 'kalwa', 1, 'diagram', dense);
+  ln('lonikand1', 'chakan', 1, 'sldc'); ln('chakan', 'punepg', 1, 'sldc'); ln('lonikand1', 'punepg', 1, 'sldc');
+  ln('punepg', 'kharghar', 1, 'sldc'); ln('punepg', 'vikhroli', 1, 'sldc'); ln('vikhroli', 'kalwa', 1, 'sldc'); ln('vikhroli', 'kharghar', 1, 'sldc'); ln('kharghar', 'kalwa', 1, 'sldc');
   ln('lonikand1', 'kiv', 1, 'both');
-  ln('lonikand1', 'jejuri4', 1, 'both'); ln('jejuri4', 'kiv', 1, 'both');
-  ln('lonikand1', 'karad4', 1, 'diagram', { replacedBy: 'jejuri', note: 'The map already shows this line looped into Jejuri; your diagram shows that loop as planned.' });
+  ln('lonikand1', 'jejuri4', 2, 'sldc', { note: 'The Karad line is looped in at Jejuri and in service.' }); ln('jejuri4', 'kiv', 1, 'both'); ln('jejuri4', 'karad4', 1, 'sldc');
+  ln('kiv', 'newkoyna', 2, 'sldc'); ln('newkoyna', 'karad4', 2, 'sldc');
   ln('girawali4', 'kumbhargaon', 2, 'both'); ln('girawali4', 'chandrapur1', 1, 'both');
   ln('kumbhargaon', 'chandrapur2', 2, 'both'); ln('chandrapur1', 'chandrapur2', 2, 'both');
-  ln('girawali4', 'parlipg', 2, 'map');
-  ln('girawali4', 'lamboti4', 1, 'map', { via: [[1350, 480], [1350, 960], [1000, 960]], note: 'Parallel path to Karjat, missing from the prepared 400 kV diagram.' });
-  ln('lamboti4', 'solapurpg', 1, 'map');
-  ln('solapurpg', 'karad4', 1, 'map', { via: [[1160, 1000], [80, 1000], [80, 650]] });
+  ln('girawali4', 'parlipg', 2, 'sldc');
+  ln('girawali4', 'lamboti4', 1, 'sldc', { via: [[1350, 480], [1350, 960], [1000, 960]], note: 'Parallel path to Karjat, missing from the prepared 400 kV diagram.' });
+  ln('lamboti4', 'solapurpg', 1, 'sldc');
+  ln('solapurpg', 'karad4', 1, 'sldc', { via: [[1210, 1040], [110, 1040], [110, 650]] });
   // ---- transformers elsewhere (assumed)
-  ict('girawali4', 'girawali2', 2, 12.5, 500); ict('jejuri4', 'jejuri2', 2, 12.5, 500); ict('lamboti4', 'lamboti2', 2, 12.5, 500);
-  ict('karad4', 'karad2', 2, 12.5, 500); ict('bblr4', 'bblr2', 2, 12.5, 500);
+  ict('girawali4', 'girawali2', 3, 12.5, 315); ict('jejuri4', 'jejuri2', 3, 12.5, 315); ict('lamboti4', 'lamboti2', 2, 12.5, 500);
+  ict('karad4', 'karad2', 3, 12.5, 315); ict('bblr4', 'bblr2', 2, 12.5, 500);
   // ---- 220 kV
   ln('belwandi', 'sonewadi', 1, 'both', { replacedBy: 'supamidc' });
   ln('sonewadi', 'bblr2', 1, 'both'); ln('sonewadi', 'jeurkhandke', 1, 'diagram', { note: 'The map connects Jeur Khandke to Bhenda instead.' });
@@ -136,18 +141,18 @@
   ln('shirsuphal', 'kurkumbh', 1, 'both'); ln('kurkumbh', 'baramati', 1, 'both');
   ln('bhigwan', 'baramati', 1, 'both', { note: 'The map shows Baramati Agro looped into this line.' });
   ln('bhigwan', 'walchand', 2, 'both');
-  ln('baramati', 'jejuri2', 1, 'both'); ln('baramati', 'lonand', 1, 'diagram', { note: 'The map shows this circuit ending at Jejuri I, not Lonand.' });
-  ln('jejuri2', 'jejuri1', 2, 'both'); ln('jejuri1', 'lonand', 2, 'map');
-  ln('walchand', 'phaltan', 1, 'both'); ln('walchand', 'bothe', 1, 'diagram', { note: 'The map shows this as a second Walchandnagar – Phaltan circuit.' });
+  ln('baramati', 'jejuri2', 1, 'both'); ln('baramati', 'jejuri1', 1, 'sheet', { note: 'Passes the ISMT tap.' });
+  ln('jejuri2', 'jejuri1', 2, 'both', { note: 'Not drawn on the 31.07.2024 sheet. Please confirm.' }); ln('jejuri2', 'lonand', 1, 'sheet'); ln('jejuri1', 'lonand', 1, 'both');
+  ln('walchand', 'phaltan', 2, 'both');
   ln('phaltan', 'lonand', 1, 'both'); ln('phaltan', 'bothe', 1, 'both'); ln('lonand', 'bothe', 1, 'map');
-  ln('jeur', 'karkambh', 1, 'both'); ln('karkambh', 'lamboti2', 1, 'both');
-  ln('jeur', 'tembhurni', 1, 'both'); ln('tembhurni', 'malinagar', 1, 'both'); ln('malinagar', 'bhalwani', 1, 'both');
-  ln('bhalwani', 'pandharpur', 1, 'both'); ln('pandharpur', 'lamboti2', 1, 'map');
+  ln('jeur', 'karkambh', 1, 'sheet', { group: 'vssk', note: 'Generally open at VSSK.' }); ln('jeur', 'solapurpg2', 1, 'sheet', { via: [[1055, 650], [1055, 980]], note: 'Tapped ahead of the open point at VSSK.' }); ln('karkambh', 'lamboti2', 1, 'both');
+  ln('jeur', 'tembhurni', 1, 'both'); ln('tembhurni', 'malinagar', 1, 'both'); ln('malinagar', 'pandharpur', 1, 'sheet', { note: 'Your earlier diagram and the map take this circuit to Bhalwani. Please confirm.' });
+  ln('bhalwani', 'pandharw', 1, 'both'); ln('pandharw', 'karad2', 1, 'equiv', { note: 'Stands in for Khanapur, Vita and Karad.' }); ln('pandharw', 'pandharpur', 1, 'sheet', { km: 1, group: 'pandhar', note: 'Bus coupler, generally open.' }); ln('pandharpur', 'lamboti2', 1, 'map');
   ln('bhalwani', 'karad2', 1, 'equiv', { note: 'Stands in for the 220 kV chain towards Karad.' });
   ln('paranda', 'barshi', 1, 'both'); ln('paranda', 'osmanabad', 1, 'both'); ln('barshi', 'osmanabad', 1, 'both');
   ln('osmanabad', 'girawali2', 1, 'both'); ln('osmanabad', 'solapurs2', 1, 'both');
   ln('tuljapur', 'lamboti2', 2, 'both'); ln('tuljapur', 'solapurs2', 1, 'both'); ln('tuljapur', 'girawali2', 1, 'map');
-  ln('lamboti2', 'solapurs2', 1, 'map'); ict('solapurpg', 'solapurs2', 2, 12.5, 500);
+  ln('lamboti2', 'solapurs2', 1, 'map'); ict('solapurpg', 'solapurpg2', 2, 12.5, 500); ln('solapurpg2', 'solapurs2', 2, 'sheet');
   // ---- not charged yet (switchable)
   ln('karjat4', 'kallam', 2, 'both', { km: 140, group: 'kallam', label: '400 kV Karjat – Kallam' });
   ln('kallam', 'girawali4', 2, 'both', { km: 75, group: 'kallam' });
@@ -157,9 +162,6 @@
   ln('belwandi', 'supamidc', 1, 'both', { group: 'supamidc' }); ln('supamidc', 'sonewadi', 1, 'both', { group: 'supamidc' });
   ln('sonewadi', 'patoda', 2, 'diagram', { group: 'patoda' });
   ln('jeur', 'paranda', 2, 'both', { group: 'paranda' });
-  ln('lonikand1', 'jejuri4', 1, 'map', { group: 'jejuri' }); ln('jejuri4', 'karad4', 1, 'map', { group: 'jejuri' });
-  LINES.filter(l => l.group === 'jejuri' && l.from === 'lonikand1').forEach(l => { l.id += '-loop'; l.name += ' (loop)'; l.ckt = 2; l.n = 2; });
-  LINES.forEach(l => { if (l.id === 'lonikand1-jejuri4') l.n = 2; });
 
   const GROUPS = [
     { id: 'kallam', name: 'Kallam PS loop-in', note: 'Loops both Karjat – Girawali circuits' },
@@ -167,7 +169,8 @@
     { id: 'paranda', name: 'Jeur – Paranda D/C', note: '220 kV' },
     { id: 'supamidc', name: 'Supa MIDC loop-in', note: '220 kV, on Bhose – Sonewadi' },
     { id: 'patoda', name: 'Sonewadi – Patoda D/C', note: '220 kV, not on the map' },
-    { id: 'jejuri', name: 'Karad line loop at Jejuri', note: 'Map shows it in service; your diagram shows it planned' }
+    { id: 'vssk', open: true, name: 'Close Jeur – Karkambh at VSSK', note: '220 kV, generally open' },
+    { id: 'pandhar', open: true, name: 'Close the Pandharpur bus coupler', note: '220 kV, generally open' }
   ];
 
   const KARJAT = LINES.filter(l => l.karjat && !l.group).map(l => l.id);
@@ -239,11 +242,11 @@
 
   /* Smallest weighted change to the assumed injections that reproduces the
      readings (generalised least squares). readings: {lineId: MW, + = from -> to} */
-  function calibrate(readings, v) {
+  function calibrate(readings, v, open) { // open: elements already out of service when the readings were taken
     const inj = Float64Array.from(BUSES, b => b.inj);
-    const ids = Object.keys(readings || {}).filter(id => byId[id] && Number.isFinite(readings[id]));
+    const ids = Object.keys(readings || {}).filter(id => byId[id] && Number.isFinite(readings[id]) && !(open || []).includes(id));
     if (!ids.length) return inj;
-    const lines = inService([], []), S = buildB(lines, v), base = flows(lines, inj, v).f;
+    const lines = inService([], open), S = buildB(lines, v), base = flows(lines, inj, v).f;
     // sensitivity of each measured flow to each injection (B is symmetric)
     const rhs = ids.map(id => { const l = byId[id], r = new Float64Array(S.n); r[S.ix[busIx[l.from]]] = 1; r[S.ix[busIx[l.to]]] -= 1; return r; });
     const H = solveLinear(S.M, rhs).map((x, k) => x.map(q => q / reactance(byId[ids[k]], v.len)));
@@ -258,10 +261,10 @@
   // Assumption sets: strength of the unseen grid, and length of lines we only estimated
   const VARIANTS = [{ tie: 1, len: 1 }, { tie: 0.4, len: 1 }, { tie: 2.5, len: 1 }, { tie: 1, len: 0.85 }, { tie: 1, len: 1.2 }];
 
-  function prepare(readings) { return VARIANTS.map(v => ({ v, inj: calibrate(readings, v) })); }
-  /* Before = today's network. After = same injections, with switched and tripped elements. */
+  function prepare(readings, open) { return VARIANTS.map(v => ({ v, open: open || [], inj: calibrate(readings, v, open) })); }
+  /* Before = the network at the reading. After = same injections, with switched and tripped elements. */
   function scenario(prep, groups, out) {
-    const before = inService([], []), after = inService(groups, out);
+    const before = inService([], prep[0].open), after = inService(groups, out);
     const runs = prep.map(p => ({ b: flows(before, p.inj, p.v), a: flows(after, p.inj, p.v) }));
     const res = {};
     LINES.forEach(l => {
@@ -271,11 +274,11 @@
     return { res, dark: runs[0].a.dark, lost: runs[0].a.lost };
   }
   function rank(prep, groups, depth, set) {
-    const act = inService(groups, []).filter(l => l.karjat).map(l => l.id), cases = [];
+    const act = inService(groups, prep[0].open).filter(l => l.karjat).map(l => l.id), cases = [];
     act.forEach((a, i) => { if (depth === 1) cases.push([a]); else for (let j = i + 1; j < act.length; j++) cases.push([a, act[j]]); });
     const p = prep[0];
     return cases.map(out => {
-      const r = flows(inService(groups, out), p.inj, p.v);
+      const r = flows(inService(groups, out.concat(p.open)), p.inj, p.v);
       let worst = null, over = 0;
       act.forEach(id => { if (out.includes(id)) return; const pc = loading(byId[id], r.f[id], set); if (pc > 100) over++; if (!worst || pc > worst.pc) worst = { id, pc, mw: r.f[id] }; });
       return { out, worst, over, lost: r.lost, dark: r.dark };

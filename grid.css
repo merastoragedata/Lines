@@ -1,0 +1,39 @@
+/* Grid diagram page, on top of the Energy Audit style sheets */
+.gx{--k4:#A21CAF;--k2:#1D4ED8;--cv:#FBFCFE;--halo:#FBFCFE}[data-theme=dark] .gx{--k4:#E879F9;--k2:#60A5FA;--cv:#0D1524;--halo:#0D1524}
+.gwork{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:18px;align-items:start}
+.gstage,.gpanel{padding:0;overflow:hidden}
+.gtools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line)}
+.gtools .seg button[aria-pressed=true]{background:linear-gradient(90deg,color-mix(in srgb,var(--a1) 26%,transparent),color-mix(in srgb,var(--a2) 18%,transparent));color:var(--ink)}
+.gtools .zm{display:flex;gap:6px}.gtools .ic{width:36px;font-size:19px}.gtools #find{width:180px;font-size:15px;min-height:36px;padding:6px 11px}
+.gck{display:flex;gap:7px;align-items:center;font-size:15px;cursor:pointer}.gck input{width:19px;height:19px;min-height:0;accent-color:var(--a1t)}
+#grid{display:block;width:100%;height:min(76vh,860px);min-height:460px;background:var(--cv);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#grid.drag{cursor:grabbing}
+.e path{fill:none;stroke-linejoin:round;stroke-linecap:round;transition:opacity .25s}.e .s{stroke-width:2.6}.e.k400{color:var(--k4)}.e.k220{color:var(--k2)}.e .s{stroke:currentColor}.e.k400 .s{stroke-width:3.6}
+.e .hit{stroke:transparent;stroke-width:16;cursor:pointer}
+.e.plan .s{stroke-dasharray:9 7;opacity:.6}.e.ask .s{stroke-dasharray:2 7}.e.open .s{opacity:.75}
+.e .gap{fill:var(--cv);stroke:currentColor;stroke-width:2.5}
+.e .run{stroke:var(--a1);stroke-width:5;stroke-dasharray:.1 26;display:none}.e.hot .run{display:block;animation:grun .9s linear infinite}
+.e.plan .run,.e.open .run{display:none!important}@keyframes grun{to{stroke-dashoffset:-26.1}}
+.e.live .run{display:block;stroke:var(--a1);animation:grun 1.1s linear infinite}.e.live.back .run,.e.hot.back .run{animation-direction:reverse}
+.sel .e:not(.hot):not(.way) path,.sel .e:not(.hot):not(.way) .gap{opacity:.13}.sel .nd:not(.near) {opacity:.22}.nd{transition:opacity .25s;cursor:pointer;outline:none}
+.e.way .s{opacity:1}.e.way .run{display:block;stroke:#D98E04;animation:grun 1.3s linear infinite}
+.nd .b{stroke:var(--cv);stroke-width:2.5}.nd .b4{fill:var(--k4)}.nd .b2{fill:var(--k2)}.nd .in{fill:var(--k2);stroke:var(--cv);stroke-width:1.5}
+.nd text{font:500 15px var(--font);fill:var(--ink);paint-order:stroke;stroke:var(--halo);stroke-width:5px;stroke-linejoin:round}.nd.kar text{font-weight:700;font-size:21px}
+.nd.on .b{stroke:var(--a1);stroke-width:5}.nd:focus-visible .b{stroke:var(--ink);stroke-width:4}.nd .pulse{fill:none;stroke:var(--k4);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:gpulse 2.6s ease-out infinite}@keyframes gpulse{from{transform:scale(.7);opacity:.8}to{transform:scale(2);opacity:0}}
+.e.off .s{opacity:.3}.rd{font:700 15px var(--font);fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--halo);stroke-width:6px;pointer-events:none}
+.gone{display:none}
+.draw .e:not(.plan):not(.ask) .s{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:gdraw .55s ease-out forwards;animation-delay:var(--d)}@keyframes gdraw{to{stroke-dashoffset:0}}
+.draw .nd{animation:gpop .35s ease-out backwards;animation-delay:var(--d)}@keyframes gpop{from{opacity:0}}
+[data-motion=off] #grid *{animation:none!important;transition:none!important}[data-motion=off] .draw .e .s{stroke-dashoffset:0}
+.gx .legend{padding:12px 16px;border-top:1px solid var(--line)}.gx .legend i{width:24px;height:0;border-top:4px solid;border-radius:0}.gx .legend b{display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--k4);margin-right:7px;vertical-align:-2px}
+.gx .k4{color:var(--k4)}.gx .k2,.gx .op{color:var(--k2)}.gx .pl{color:var(--k4);border-top-style:dashed!important}.gx .qq{color:var(--k2);border-top-style:dotted!important}.gx .legend .op{background:linear-gradient(90deg,currentColor 35%,transparent 35% 65%,currentColor 65%);height:4px;border:0}
+.gx .legend .n2{background:var(--k2);border-radius:50%}.gx .legend .nb{background:radial-gradient(circle,var(--k2) 42%,var(--k4) 46%)}
+.gpanel{padding:18px;max-height:min(88vh,980px);overflow:auto}.gpanel h2{margin:0;font-size:22px}.gpanel h3{font-size:15.5px;margin:18px 0 6px;color:var(--ink-2)}.gpanel p{margin:6px 0;color:var(--ink-2);font-size:15.5px}
+.gl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:500 15.5px var(--font);padding:10px 6px;cursor:pointer;border-radius:8px 8px 0 0}.gl:hover,.gl:focus-visible{background:var(--glass-hi)}
+.gl small{grid-column:1/-1;color:var(--muted);font-size:15px;font-weight:400}.gl span{color:var(--ink-2);white-space:nowrap}
+.gway{padding:11px 13px;border-radius:12px;background:var(--info-soft);font-size:15px;margin-top:14px;color:var(--ink-2)}.gway b{color:var(--ink)}
+.gnote{margin-top:18px}.gnote summary{cursor:pointer;font-weight:600}.gnote li{margin:8px 0;color:var(--ink-2);max-width:95ch}
+.gx .foot{text-align:center;color:var(--muted);font-size:15px;padding:22px 0 0}
+@media(max-width:1180px){.gwork{grid-template-columns:minmax(0,1fr)}.gpanel{max-height:none}#grid{height:64vh}}
+@media(max-width:600px){.gtools{padding:10px}.gtools .sp{display:none}.gtools .seg{flex:1 1 100%}.gtools .seg button{flex:1;text-align:center}.gtools #find{flex:1 1 130px;width:auto}#print{display:none}#grid{height:60vh;min-height:380px}}
+@media(prefers-reduced-motion:reduce){#grid *{animation:none!important}.draw .e .s{stroke-dashoffset:0}}
+@media print{@page{size:A3 landscape;margin:8mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body *{visibility:hidden}.gstage,.gstage *{visibility:visible}html,body{height:100vh;overflow:hidden}.gstage{position:fixed;inset:0;border:0;box-shadow:none;background:#fff}.gtools{display:none}#grid{height:88vh!important;background:#fff}.gx *{animation:none!important}.gx>*{opacity:1!important;transform:none!important;filter:none!important}.main,.shell{padding:0!important;margin:0!important}.draw .e .s{stroke-dashoffset:0}.e .run,.pulse{display:none!important}}

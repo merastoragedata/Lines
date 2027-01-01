@@ -57,3 +57,16 @@ test('ranking covers all single and double Karjat outages', () => {
   const p = M.prepare({}), n = M.KARJAT.length;
   assert.equal(M.rank(p, [], 1).length, n); assert.equal(M.rank(p, [], 2).length, n * (n - 1) / 2);
 });
+test('an element out of service at the reading stays out of the starting network, and can be closed', () => {
+  const z = { 'karjat4-girawali4-1': -400, 'karjat4-girawali4-2': -400, 'karjat4-lonikand2-1': 300, 'karjat4-lonikand2-2': 300, 'ict-karjat4-1': 100, 'ict-karjat4-2': 100,
+    'karjat2-sonewadi': -10, 'karjat2-belwandi': 10, 'karjat2-shirsuphal': 150, 'karjat2-jeur-1': 25, 'karjat2-jeur-2': 25 }, off = ['karjat2-bhigwan'];
+  const p = M.prepare(z, off), s = M.scenario(p, [], off).res;
+  for (const id in z) near(s[id].after, z[id], 3, id);
+  assert.equal(s['karjat2-bhigwan'].after, undefined);
+  const c = M.scenario(p, [], []).res; assert.ok(c['karjat2-bhigwan'].after > 0 && c['karjat2-shirsuphal'].after < 150);
+  assert.equal(M.rank(p, [], 1).length, M.KARJAT.length - 1);
+});
+test('normally open points are out until closed', () => {
+  const ids = g => M.inService(g).map(l => l.id);
+  assert.ok(!ids([]).includes('jeur-karkambh') && ids(['vssk']).includes('jeur-karkambh') && !ids([]).includes('pandharw-pandharpur'));
+});

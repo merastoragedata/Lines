@@ -47,6 +47,14 @@ button { font-family: inherit; cursor: pointer; }
 .nav-links a:hover { color: var(--ink); background: rgba(255,255,255,0.04); }
 .nav-links a.active { color: var(--cyan); background: rgba(66,214,200,0.1); }
 
+.other-pages { position: relative; }
+.other-pages summary { list-style: none; cursor: pointer; font-size: 13px; padding: 7px 12px; border-radius: 999px; color: var(--ink-muted); font-family: "JetBrains Mono"; }
+.other-pages summary::-webkit-details-marker { display: none; }
+.other-pages summary::after { content: " \25BE"; }
+.other-pages summary:hover { color: var(--ink); }
+.other-pages > div { position: absolute; right: 0; top: calc(100% + 6px); min-width: 190px; padding: 6px; background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; }
+.other-pages > div a { display: block; }
+
 main { flex: 1; padding: 24px 28px 40px; max-width: 1400px; width: 100%; margin: 0 auto; }
 .app-footer { text-align: center; font-size: 12px; color: var(--ink-muted); padding: 18px; border-top: 1px solid var(--border); }
 
@@ -275,34 +283,38 @@ const SUBSTATIONS = {
   lonikand1: { name: "400 kV Lonikand-I SS", lat: 18.637, lon: 74.0385, kv: "400", group: "state400" },
   jejuri: { name: "400 kV Jejuri SS", lat: 18.282896, lon: 74.138483, kv: "400", group: "state400" },
   karad: { name: "400 kV Karad SS", lat: 17.302972, lon: 74.140245, kv: "400", group: "state400" },
-  kiv: { name: "400 kV K-IV SS", lat: 17.297316, lon: 74.139067, kv: "400", group: "state400" },
+  kiv: { name: "400 kV K-IV SS", lat: 17.46, lon: 73.612, kv: "400", group: "state400", approx: true },
   kalamb: { name: "400 kV Kalamb SS", lat: 18.57, lon: 76.13, kv: "400", group: "state400", approx: true },
   chandrapur1: { name: "400 kV Chandrapur-I SS", lat: 19.986132, lon: 79.289196, kv: "400", group: "state400", approx: true },
   chandrapur2: { name: "400 kV Chandrapur-II SS", lat: 19.99, lon: 79.292, kv: "400", group: "state400", approx: true },
-  kumbhargaon: { name: "400 kV Kumbhargaon SS", lat: 19.916, lon: 79.117, kv: "400", group: "state400", approx: true },
+  kumbhargaon: { name: "400 kV Kumbhargaon SS", lat: 19.221, lon: 77.167, kv: "400", group: "state400", approx: true },
   // ---- Statewide 220kV grid (from uploaded Karjat-220kV-bus diagram) ----
   phaltan: { name: "220 kV Phaltan SS", lat: 18.013506, lon: 74.332742, kv: "220", group: "state220" },
   lonand: { name: "220 kV Lonand SS", lat: 17.93, lon: 74.15, kv: "220", group: "state220", approx: true },
-  bothe: { name: "220 kV Bothe SS", lat: 17.96, lon: 74.4, kv: "220", group: "state220", approx: true },
+  bothe: { name: "220 kV Bothe SS", lat: 17.72, lon: 74.56, kv: "220", group: "state220", approx: true },
   jejuri1: { name: "220 kV Jejuri-I SS", lat: 18.279, lon: 74.135, kv: "220", group: "state220" },
   baramati: { name: "220 kV Baramati SS", lat: 18.1516, lon: 74.5815, kv: "220", group: "state220" },
   walchandnagar: { name: "220 kV Walchandnagar SS", lat: 18.026889, lon: 74.772115, kv: "220", group: "state220" },
   supamidc: { name: "220 kV Supa MIDC SS", lat: 18.953299, lon: 74.519556, kv: "220", group: "state220", approx: true },
-  bblr: { name: "400 kV BBLR SS", lat: 18.99, lon: 75.774, kv: "400", group: "state220", approx: true },
-  jeurkhandke: { name: "220 kV Jeur Khandke SS", lat: 18.72, lon: 75.9, kv: "220", group: "state220", approx: true },
+  bblr: { name: "400 kV Babhaleshwar (BBLR) SS", lat: 19.525, lon: 74.461, kv: "400", group: "state220", approx: true },
+  jeurkhandke: { name: "220 kV Jeur Khandke SS", lat: 19.06, lon: 74.774, kv: "220", group: "state220", approx: true },
   sonewadi: { name: "220 kV Sonewadi SS", lat: 19.049833, lon: 74.7005, kv: "220", group: "state220" },
   // same site as Ahilyanagar
-  patoda: { name: "220 kV Patoda SS", lat: 18.68, lon: 75.83, kv: "220", group: "state220", approx: true },
-  karkambh: { name: "220 kV Karkambh SS", lat: 17.86, lon: 75.15, kv: "220", group: "state220", approx: true },
+  patoda: { name: "220 kV Patoda SS", lat: 18.764, lon: 75.417, kv: "220", group: "state220", approx: true },
+  karkambh: { name: "220 kV Karkambh SS", lat: 17.895, lon: 75.33, kv: "220", group: "state220", approx: true },
   paranda: { name: "220 kV Paranda SS", lat: 18.27, lon: 75.45, kv: "220", group: "state220", approx: true },
   barshi: { name: "220 kV Barshi SS", lat: 18.250275, lon: 75.701348, kv: "220", group: "state220" },
   osmanabad: { name: "220 kV Osmanabad (Dharashiv) SS", lat: 18.136697, lon: 76.067609, kv: "220", group: "state220" },
   solapurs2: { name: "220 kV Solapur S2 (Bale) SS", lat: 17.707137, lon: 75.878999, kv: "220", group: "state220" },
   lamboti: { name: "400 kV Lamboti SS", lat: 17.777494, lon: 75.735356, kv: "400", group: "state220" },
+  kurkumbh: { name: "220 kV Kurkumbh SS", lat: 18.4, lon: 74.5, kv: "220", group: "state220", approx: true },
+  parlipg: { name: "400 kV Parli PG SS", lat: 18.8, lon: 76.3, kv: "400", group: "state400", approx: true },
+  solapurpg: { name: "400 kV Solapur PG SS", lat: 17.77, lon: 75.935, kv: "400", group: "state400", approx: true },
+  beed: { name: "220 kV Beed SS", lat: 18.923, lon: 75.697, kv: "220", group: "state220", approx: true },
   tuljapur: { name: "220 kV Tuljapur SS", lat: 17.953054, lon: 76.026304, kv: "220", group: "state220" },
   tembhurni: { name: "220 kV Tembhurni SS", lat: 18.01, lon: 75.1, kv: "220", group: "state220", approx: true },
-  malinagar: { name: "220 kV Malinagar SS", lat: 17.96, lon: 75.4, kv: "220", group: "state220", approx: true },
-  bhalwani: { name: "220 kV Bhalwani SS", lat: 17.8, lon: 75.5, kv: "220", group: "state220", approx: true },
+  malinagar: { name: "220 kV Malinagar SS", lat: 17.903, lon: 75.074, kv: "220", group: "state220", approx: true },
+  bhalwani: { name: "220 kV Bhalwani SS", lat: 17.761, lon: 75.272, kv: "220", group: "state220", approx: true },
   pandharpur1: { name: "220 kV Pandharpur-I SS", lat: 17.654623, lon: 75.325002, kv: "220", group: "state220" },
   pandharpur2: { name: "220 kV Pandharpur-II SS", lat: 17.657, lon: 75.327, kv: "220", group: "state220", approx: true }
 };
@@ -410,49 +422,76 @@ const LINES = [
     km: "50.69 km (Ckt I & II)",
     path: [[18.448778, 74.746306], [18.39, 74.92], [18.32, 75.05], [18.262806, 75.151167]]
   },
-  // ---- Statewide 400kV backbone (illustrative direct alignments) ----
-  { key: "kharghar_kalwa", from: "kharghar", to: "kalwa", kv: "400", circuits: 1, status: "existing", km: "", path: [] },
-  { key: "kharghar_chakan", from: "kharghar", to: "chakan", kv: "400", circuits: 1, status: "existing", km: "", path: [] },
+  // ---- Statewide links: same connections as network-model.js (diagrams checked against the power map of 25.09.2025) ----
+  { key: "lonikand1_lonikand2", from: "lonikand1", to: "lonikand2", kv: "400", circuits: 2, status: "existing", km: "", path: [] },
+  { key: "lonikand1_chakan", from: "lonikand1", to: "chakan", kv: "400", circuits: 1, status: "existing", km: "", path: [] },
   { key: "chakan_punepg", from: "chakan", to: "punepg", kv: "400", circuits: 1, status: "existing", km: "", path: [] },
-  { key: "chakan_lonikand1", from: "chakan", to: "lonikand1", kv: "400", circuits: 1, status: "existing", km: "", path: [] },
-  { key: "shikrapur_lonikand1", from: "shikrapur", to: "lonikand1", kv: "765", circuits: 1, status: "existing", km: "", path: [] },
-  { key: "lonikand1_lonikand2", from: "lonikand1", to: "lonikand2", kv: "400", circuits: 1, status: "existing", km: "", path: [] },
-  { key: "punepg_kiv", from: "punepg", to: "kiv", kv: "400", circuits: 1, status: "existing", km: "", path: [] },
-  { key: "kiv_karad", from: "kiv", to: "karad", kv: "400", circuits: 1, status: "existing", km: "", path: [] },
-  { key: "punepg_jejuri", from: "punepg", to: "jejuri", kv: "400", circuits: 1, status: "existing", km: "", path: [] },
-  { key: "lonikand2_kalamb", from: "lonikand2", to: "kalamb", kv: "400", circuits: 1, status: "existing", km: "", path: [] },
-  { key: "kalamb_chandrapur1", from: "kalamb", to: "chandrapur1", kv: "400", circuits: 1, status: "existing", km: "", path: [] },
+  { key: "lonikand1_punepg", from: "lonikand1", to: "punepg", kv: "400", circuits: 1, status: "existing", km: "", path: [] },
+  { key: "punepg_kharghar", from: "punepg", to: "kharghar", kv: "400", circuits: 1, status: "existing", km: "", path: [] },
+  { key: "punepg_kalwa", from: "punepg", to: "kalwa", kv: "400", circuits: 1, status: "existing", km: "", path: [] },
+  { key: "kharghar_kalwa", from: "kharghar", to: "kalwa", kv: "400", circuits: 1, status: "existing", km: "", path: [] },
+  { key: "lonikand1_kiv", from: "lonikand1", to: "kiv", kv: "400", circuits: 1, status: "existing", km: "", path: [] },
+  { key: "lonikand1_jejuri", from: "lonikand1", to: "jejuri", kv: "400", circuits: 1, status: "existing", km: "", path: [] },
+  { key: "jejuri_kiv", from: "jejuri", to: "kiv", kv: "400", circuits: 1, status: "existing", km: "", path: [] },
+  { key: "lonikand1_karad", from: "lonikand1", to: "karad", kv: "400", circuits: 1, status: "existing", km: "", path: [] },
+  { key: "girawali_kumbhargaon", from: "girawali", to: "kumbhargaon", kv: "400", circuits: 2, status: "existing", km: "", path: [] },
+  { key: "girawali_chandrapur1", from: "girawali", to: "chandrapur1", kv: "400", circuits: 1, status: "existing", km: "", path: [] },
+  { key: "kumbhargaon_chandrapur2", from: "kumbhargaon", to: "chandrapur2", kv: "400", circuits: 2, status: "existing", km: "", path: [] },
   { key: "chandrapur1_chandrapur2", from: "chandrapur1", to: "chandrapur2", kv: "400", circuits: 2, status: "existing", km: "", path: [] },
-  { key: "chandrapur1_kumbhargaon", from: "chandrapur1", to: "kumbhargaon", kv: "400", circuits: 1, status: "existing", km: "", path: [] },
-  { key: "lonikand2_puneeast_state", from: "lonikand2", to: "puneeast", kv: "765", circuits: 1, status: "planned", km: "", path: [] },
-  // ---- Statewide 220kV (Karjat-bus wider network diagram) ----
+  { key: "girawali_parlipg", from: "girawali", to: "parlipg", kv: "400", circuits: 2, status: "existing", km: "", path: [] },
+  { key: "girawali_lamboti", from: "girawali", to: "lamboti", kv: "400", circuits: 1, status: "existing", km: "", path: [] },
+  { key: "lamboti_solapurpg", from: "lamboti", to: "solapurpg", kv: "400", circuits: 1, status: "existing", km: "", path: [] },
+  { key: "solapurpg_karad", from: "solapurpg", to: "karad", kv: "400", circuits: 1, status: "existing", km: "", path: [] },
+  { key: "belwandi_ahilyanagar", from: "belwandi", to: "ahilyanagar", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
+  { key: "ahilyanagar_bblr", from: "ahilyanagar", to: "bblr", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
+  { key: "ahilyanagar_jeurkhandke", from: "ahilyanagar", to: "jeurkhandke", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
+  { key: "jeurkhandke_bblr", from: "jeurkhandke", to: "bblr", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
+  { key: "patoda_beed", from: "patoda", to: "beed", kv: "220", circuits: 2, status: "existing", km: "", path: [] },
+  { key: "beed_girawali", from: "beed", to: "girawali", kv: "220", circuits: 2, status: "existing", km: "", path: [] },
+  { key: "shirsuphal_kurkumbh", from: "shirsuphal", to: "kurkumbh", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
+  { key: "kurkumbh_baramati", from: "kurkumbh", to: "baramati", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
+  { key: "bhigwan_baramati", from: "bhigwan", to: "baramati", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
+  { key: "bhigwan_walchandnagar", from: "bhigwan", to: "walchandnagar", kv: "220", circuits: 2, status: "existing", km: "", path: [] },
+  { key: "baramati_jejuri", from: "baramati", to: "jejuri", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
+  { key: "baramati_lonand", from: "baramati", to: "lonand", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
+  { key: "jejuri_jejuri1", from: "jejuri", to: "jejuri1", kv: "220", circuits: 2, status: "existing", km: "", path: [] },
+  { key: "jejuri1_lonand", from: "jejuri1", to: "lonand", kv: "220", circuits: 2, status: "existing", km: "", path: [] },
+  { key: "walchandnagar_phaltan", from: "walchandnagar", to: "phaltan", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
+  { key: "walchandnagar_bothe", from: "walchandnagar", to: "bothe", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
   { key: "phaltan_lonand", from: "phaltan", to: "lonand", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
   { key: "phaltan_bothe", from: "phaltan", to: "bothe", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
-  { key: "phaltan_jejuri1", from: "phaltan", to: "jejuri1", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
-  { key: "lonand_baramati", from: "lonand", to: "baramati", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
-  { key: "jejuri1_walchandnagar", from: "jejuri1", to: "walchandnagar", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
-  { key: "baramati_walchandnagar", from: "baramati", to: "walchandnagar", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
-  { key: "baramati_shirsuphal", from: "baramati", to: "shirsuphal", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
-  { key: "walchandnagar_bhigwan", from: "walchandnagar", to: "bhigwan", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
-  { key: "bhigwan_belwandi", from: "bhigwan", to: "belwandi", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
-  { key: "supamidc_karjat", from: "supamidc", to: "karjat", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
-  { key: "bblr_jeurkhandke", from: "bblr", to: "jeurkhandke", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
-  { key: "karjat_jeurkhandke", from: "karjat", to: "jeurkhandke", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
-  { key: "jeurkhandke_patoda", from: "jeurkhandke", to: "patoda", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
+  { key: "lonand_bothe", from: "lonand", to: "bothe", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
   { key: "jeur_karkambh", from: "jeur", to: "karkambh", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
-  { key: "karkambh_paranda", from: "karkambh", to: "paranda", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
-  { key: "paranda_barshi", from: "paranda", to: "barshi", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
-  { key: "paranda_osmanabad", from: "paranda", to: "osmanabad", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
-  { key: "osmanabad_solapurs2", from: "osmanabad", to: "solapurs2", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
-  { key: "osmanabad_tuljapur", from: "osmanabad", to: "tuljapur", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
-  { key: "lamboti_tuljapur", from: "lamboti", to: "tuljapur", kv: "220", circuits: 1, status: "planned", km: "feed", path: [] },
-  { key: "lamboti_karkambh", from: "lamboti", to: "karkambh", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
-  { key: "karkambh_tembhurni", from: "karkambh", to: "tembhurni", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
+  { key: "karkambh_lamboti", from: "karkambh", to: "lamboti", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
+  { key: "jeur_tembhurni", from: "jeur", to: "tembhurni", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
   { key: "tembhurni_malinagar", from: "tembhurni", to: "malinagar", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
   { key: "malinagar_bhalwani", from: "malinagar", to: "bhalwani", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
   { key: "bhalwani_pandharpur1", from: "bhalwani", to: "pandharpur1", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
+  { key: "pandharpur1_lamboti", from: "pandharpur1", to: "lamboti", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
+  { key: "paranda_barshi", from: "paranda", to: "barshi", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
+  { key: "paranda_osmanabad", from: "paranda", to: "osmanabad", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
+  { key: "barshi_osmanabad", from: "barshi", to: "osmanabad", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
+  { key: "osmanabad_girawali", from: "osmanabad", to: "girawali", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
+  { key: "osmanabad_solapurs2", from: "osmanabad", to: "solapurs2", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
+  { key: "tuljapur_lamboti", from: "tuljapur", to: "lamboti", kv: "220", circuits: 2, status: "existing", km: "", path: [] },
+  { key: "tuljapur_solapurs2", from: "tuljapur", to: "solapurs2", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
+  { key: "tuljapur_girawali", from: "tuljapur", to: "girawali", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
+  { key: "lamboti_solapurs2", from: "lamboti", to: "solapurs2", kv: "220", circuits: 1, status: "existing", km: "", path: [] },
+  { key: "karjat_kalamb_plan", from: "karjat", to: "kalamb", kv: "400", circuits: 2, status: "planned", km: "", path: [] },
+  { key: "kalamb_girawali_plan", from: "kalamb", to: "girawali", kv: "400", circuits: 2, status: "planned", km: "", path: [] },
+  { key: "puneeast_lonikand2_plan", from: "puneeast", to: "lonikand2", kv: "400", circuits: 2, status: "planned", km: "", path: [] },
+  { key: "belwandi_supamidc_plan", from: "belwandi", to: "supamidc", kv: "220", circuits: 1, status: "planned", km: "", path: [] },
+  { key: "supamidc_ahilyanagar_plan", from: "supamidc", to: "ahilyanagar", kv: "220", circuits: 1, status: "planned", km: "", path: [] },
+  { key: "ahilyanagar_patoda_plan", from: "ahilyanagar", to: "patoda", kv: "220", circuits: 2, status: "planned", km: "", path: [] },
+  { key: "jeur_paranda_plan", from: "jeur", to: "paranda", kv: "220", circuits: 2, status: "planned", km: "", path: [] },
+  { key: "lonikand1_jejuri_plan", from: "lonikand1", to: "jejuri", kv: "400", circuits: 1, status: "planned", km: "", path: [] },
+  { key: "jejuri_karad_plan", from: "jejuri", to: "karad", kv: "400", circuits: 1, status: "planned", km: "", path: [] },
   { key: "pandharpur1_pandharpur2", from: "pandharpur1", to: "pandharpur2", kv: "220", circuits: 2, status: "existing", km: "", path: [] }
 ];
+// Links without a surveyed route are drawn straight between their two substations
+LINES.forEach((l) => {
+  if (!l.path.length) l.path = [l.from, l.to].map((k) => [SUBSTATIONS[k].lat, SUBSTATIONS[k].lon]);
+});
 const JURISDICTION_SEED = [
   {
     line: "400 kV Karjat - Girawali Ckt I & II",
@@ -900,7 +939,7 @@ function StatewidePage() {
     {
       eyebrow: "Page 5 \xB7 Statewide",
       title: "All Substations & Line Connections",
-      subtitle: "400 kV and 220 kV network reconstructed from your uploaded connectivity diagrams"
+      subtitle: "400 kV and 220 kV network from your connectivity diagrams, checked against the MSETCL power map of 25.09.2025"
     }
   ), /* @__PURE__ */ React.createElement(
     GridMap,
@@ -1071,7 +1110,7 @@ function App() {
     return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
   const Current = (ROUTES[route] || ROUTES[""]).comp;
-  return /* @__PURE__ */ React.createElement("div", { className: "app-shell" }, /* @__PURE__ */ React.createElement("nav", { className: "topnav" }, /* @__PURE__ */ React.createElement("div", { className: "brand" }, /* @__PURE__ */ React.createElement("span", { className: "brand-dot" }), "400 kV Karjat Portal"), /* @__PURE__ */ React.createElement("div", { className: "nav-links" }, Object.entries(ROUTES).map(([path, r]) => /* @__PURE__ */ React.createElement("a", { key: path, href: `#/${path}`, className: route === path ? "active" : "" }, r.label)))), /* @__PURE__ */ React.createElement("main", null, /* @__PURE__ */ React.createElement(Current, null)), /* @__PURE__ */ React.createElement("footer", { className: "app-footer" }, "Working reference portal built from field-supplied data ", "\u2014", " not an official MSETCL/POWERGRID system."));
+  return /* @__PURE__ */ React.createElement("div", { className: "app-shell" }, /* @__PURE__ */ React.createElement("nav", { className: "topnav" }, /* @__PURE__ */ React.createElement("div", { className: "brand" }, /* @__PURE__ */ React.createElement("span", { className: "brand-dot" }), "400 kV Karjat Portal"), /* @__PURE__ */ React.createElement("div", { className: "nav-links" }, Object.entries(ROUTES).map(([path, r]) => /* @__PURE__ */ React.createElement("a", { key: path, href: `#/${path}`, className: route === path ? "active" : "" }, r.label)), /* @__PURE__ */ React.createElement("a", { href: "network.html" }, "Network & Outage"), /* @__PURE__ */ React.createElement("details", { className: "other-pages" }, /* @__PURE__ */ React.createElement("summary", null, "Other pages"), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("a", { href: "https://merastoragedata.github.io/trial/" }, "Diagnostic Portal"))))), /* @__PURE__ */ React.createElement("main", null, /* @__PURE__ */ React.createElement(Current, null)), /* @__PURE__ */ React.createElement("footer", { className: "app-footer" }, "Working reference portal built from field-supplied data ", "\u2014", " not an official MSETCL/POWERGRID system."));
 }
 try {
   ReactDOM.createRoot(document.getElementById("root")).render(/* @__PURE__ */ React.createElement(App, null));

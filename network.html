@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network & Outage · 400 kV Karjat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="network.css">
+</head>
+<body>
+<nav class="topnav" aria-label="Main">
+  <a class="brand" href="index.html"><span class="brand-dot"></span>400 kV Karjat Portal</a>
+  <div class="nav-links">
+    <a href="index.html">Lines home</a>
+    <a href="index.html#/statewide">Statewide</a>
+    <a href="network.html" class="active" aria-current="page">Network &amp; Outage</a>
+    <details class="other"><summary>Other pages</summary><div><a href="https://merastoragedata.github.io/trial/">Diagnostic Portal</a></div></details>
+  </div>
+</nav>
+<main>
+  <header class="head">
+    <h1>What happens if a line trips?</h1>
+    <p>Tap any line or ICT to trip it. Flows shift to the remaining paths.</p>
+    <p id="source" class="source" role="status"></p>
+  </header>
+
+  <div class="work">
+    <section class="stage" aria-label="Network diagram">
+      <div class="bar">
+        <div class="seg" role="group" aria-label="View">
+          <button id="vSch" aria-pressed="true">Schematic</button><button id="vGeo" aria-pressed="false">Map position</button>
+        </div>
+        <div class="seg" role="group" aria-label="Show">
+          <button id="kAll" aria-pressed="true">All</button><button id="k400" aria-pressed="false">400 kV</button><button id="k220" aria-pressed="false">220 kV</button>
+        </div>
+        <span class="sp"></span>
+        <button id="zOut" class="ib" aria-label="Zoom out">−</button><button id="zIn" class="ib" aria-label="Zoom in">+</button><button id="zKar" class="tb">Karjat</button><button id="zFit" class="tb">Fit all</button>
+      </div>
+      <svg id="net" role="img" aria-label="400 kV and 220 kV network around Karjat. Use the element list beside it to trip lines from the keyboard."></svg>
+      <div id="tip" class="tip" hidden></div>
+      <div class="legend">
+        <span><i class="k4"></i>400 kV</span><span><i class="k2"></i>220 kV</span>
+        <span><i class="ok"></i>under 70 %</span><span><i class="wa"></i>70 to 100 %</span><span><i class="ov"></i>over 100 %</span>
+        <span><i class="ou"></i>tripped</span><span><i class="pl"></i>not charged</span>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div class="tabs" role="tablist" aria-label="Panels">
+        <button role="tab" id="t-out" aria-controls="p-out" aria-selected="true">Outage</button>
+        <button role="tab" id="t-load" aria-controls="p-load" aria-selected="false" tabindex="-1">Loading</button>
+        <button role="tab" id="t-rank" aria-controls="p-rank" aria-selected="false" tabindex="-1">Worst cases</button>
+        <button role="tab" id="t-chk" aria-controls="p-chk" aria-selected="false" tabindex="-1">Map check</button>
+      </div>
+      <div id="p-out" role="tabpanel" aria-labelledby="t-out"></div>
+      <div id="p-load" role="tabpanel" aria-labelledby="t-load" hidden></div>
+      <div id="p-rank" role="tabpanel" aria-labelledby="t-rank" hidden></div>
+      <div id="p-chk" role="tabpanel" aria-labelledby="t-chk" hidden></div>
+    </aside>
+  </div>
+
+  <details class="method">
+    <summary>How this is calculated, and what it cannot tell you</summary>
+    <ul>
+      <li>It is a DC load flow: real power only, 1.0 pu voltage, no losses. The ICTs use your nameplate impedance (12.70 %). Line impedances and ratings are typical values for the conductor type.</li>
+      <li>Your Karjat readings are matched by adjusting the assumed generation and load at the other substations. Those injections then stay fixed when an element trips.</li>
+      <li>The range beside each result comes from repeating the study with a weaker and a stronger surrounding grid, and with shorter and longer estimated line lengths. It is not a guaranteed limit.</li>
+      <li>It does not calculate voltage, reactive power, stability, relay action or cascading. A line loaded above its surge impedance loading pulls voltage down, so those lines are marked.</li>
+      <li>Do not use it for switching decisions. Confirm with SLDC or a full load-flow study.</li>
+    </ul>
+  </details>
+</main>
+<footer>Working reference built from prepared diagrams and the MSETCL power map of 25.09.2025. Not an official MSETCL system.</footer>
+<script src="network-model.js"></script>
+<script src="network.js"></script>
+</body>
+</html>

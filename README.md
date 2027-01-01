@@ -16,6 +16,20 @@ A static, zero-build React site (React + Babel loaded via CDN, so there's no
 7. **LMSD Teams** — editable team roster (max 5 teams/line, 1–5 people/team),
    backed by a Google Sheet via Apps Script.
 
+## Network & Outage page (`network.html`)
+
+Trip one or more lines/ICTs and see how loading shifts around 400 kV Karjat.
+
+- `network-model.js`: network data and DC load-flow engine. Every line carries `src`
+  (`both`, `diagram`, `map`, `equiv`) saying where the connection came from.
+- `network.js`, `network.css`: the page. No libraries, no build step.
+- Readings typed into the page stay in that browser (`localStorage`). This repo is public:
+  do not commit real loading data.
+- ICT impedance (12.70 %) is from the nameplate. Conductor ratings and reactances are typical
+  values. Injections at other substations are illustrative until Karjat readings are entered.
+- It gives real-power estimates only: no voltage, relay or cascade prediction.
+- Tests: `node --test tests/network-model.test.js`
+
 ## Deploy to GitHub Pages
 
 1. Create a new GitHub repo, push all these files to the root (or to `/docs`

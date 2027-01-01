@@ -1,319 +1,99 @@
 /**
- * ============================================================================
- *  400 kV KARJAT — LMSD TEAM DATABASE (Google Apps Script backend)
- * ============================================================================
- *  What this does
- *  --------------
- *  1. On first run (INIT_) it creates a Google Sheet ("Karjat_LMSD_Database")
- *     inside a Drive folder ("Karjat_400kV_Portal"), with one tab per line,
- *     and auto-populates it with the jurisdiction data you already gave me.
- *  2. Exposes a small JSON API (doGet / doPost) so the static website can:
- *       - action=getData      -> read all lines + teams + members
- *       - action=saveTeams    -> overwrite the teams for one line (validated:
- *                                 max 5 teams/line, 1-5 members/team)
- *       - action=init         -> (re)build the sheet from scratch
+ * Shared contact list of the Karjat Lines pages (Google Apps Script).
  *
- *  DEPLOY STEPS (do this once)
- *  ----------------------------
- *  1. Go to https://script.google.com -> New project. Paste this whole file
- *     in as Code.gs (replace the default content).
- *  2. Click Deploy -> New deployment -> type: "Web app".
- *       - Execute as: Me
- *       - Who has access: Anyone  (or "Anyone with Google account" if you
- *         want to restrict edits to your org)
- *  3. Click Deploy, authorize the permissions it asks for.
- *  4. Copy the Web App URL it gives you (ends in /exec).
- *  5. Paste that URL into `data.js` in the website files, where it says
- *         const APPS_SCRIPT_URL = "PASTE_YOUR_WEB_APP_URL_HERE";
- *  6. Open the deployed URL once in your browser with ?action=init at the
- *     end (e.g. https://script.google.com/macros/s/XXXX/exec?action=init)
- *     to create and auto-populate the spreadsheet the first time.
- * ============================================================================
+ * Anyone can read the list (the site is public). Saving needs the edit PIN, which is checked here, not on the site.
+ *
+ * Set up once:
+ *  1. script.google.com > New project. Paste this file in place of Code.gs.
+ *  2. Project Settings > Script properties > Add: EDIT_PIN = a PIN of at least 6 characters. Do not write it in any file.
+ *  3. Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone. Allow the permissions it asks for.
+ *  4. Copy the address ending in /exec into CONTACTS_API in data.js.
+ * The sheet "Karjat Lines contacts" is made in your Drive on the first save. Each save also keeps the previous list in "History".
  */
+var HEAD = ['Line', 'Team', 'LMSD', 'Name', 'Post', 'Mobile'];
 
-const FOLDER_NAME = "Karjat_400kV_Portal";
-const SHEET_NAME = "Karjat_LMSD_Database";
-
-// ---- Seed data: exactly what you gave me, used to auto-populate on init ----
-const SEED_LINES = [
-  {
-    line: "400 kV Karjat - Girawali Ckt I & II",
-    length: "214.6 km",
-    segments: [
-      { chainage: "0-37 km", division: "LMSD Lonikand" },
-      { chainage: "37-87 km", division: "400 kV LMSD Lamboti" },
-      { chainage: "87-214.6 km", division: "LMSD Girwali" },
-    ],
-    teams: [
-      { teamName: "Team 1", members: [{ name: "Aishwarya Kirtane", post: "AEE", mobile: "9922364856" }] },
-      { teamName: "Team 2", members: [{ name: "Shri Nadgire", post: "DyCT", mobile: "9850704944" }] },
-      { teamName: "Team 3", members: [{ name: "Nagesh Saray", post: "AE", mobile: "8554994942" }] },
-    ],
-  },
-  {
-    line: "400 kV Karjat - Lonikand I & II",
-    length: "85.4 km",
-    segments: [{ chainage: "0-85.4 km", division: "LMSD Lonikand" }],
-    teams: [
-      { teamName: "Team 1", members: [{ name: "Aishwarya Kirtane", post: "AEE", mobile: "9922364856" }] },
-    ],
-  },
-  {
-    line: "400/765 kV Karjat - Pune East (planned)",
-    length: "~50 km D/C",
-    segments: [{ chainage: "0-50 km", division: "POWERGRID (to be assigned)" }],
-    teams: [],
-  },
-  {
-    line: "220 kV Ahilyanagar",
-    length: "79.6 km",
-    segments: [{ chainage: "0-79.6 km", division: "LMSD Kedgaon" }],
-    teams: [
-      {
-        teamName: "Team 1",
-        members: [
-          { name: "Kishor Katore", post: "AEE", mobile: "9762430884" },
-          { name: "Kailash Patil", post: "DyEE", mobile: "7030831440" },
-        ],
-      },
-    ],
-  },
-  {
-    line: "220 kV Bhose / Belwandi",
-    length: "40.7 km",
-    segments: [{ chainage: "0-40.7 km", division: "LMSD Kedgaon" }],
-    teams: [
-      {
-        teamName: "Team 1",
-        members: [
-          { name: "Kishor Katore", post: "AEE", mobile: "9762430884" },
-          { name: "Kailash Patil", post: "DyEE", mobile: "7030831440" },
-        ],
-      },
-    ],
-  },
-  {
-    line: "220 kV Bhigwan",
-    length: "19.84 km",
-    segments: [{ chainage: "0-19.84 km", division: "LMSD Baramati" }],
-    teams: [{ teamName: "Team 1", members: [{ name: "Mali", post: "AEE", mobile: "7798430251" }] }],
-  },
-  {
-    line: "220 kV Shirsuphal",
-    length: "19.84 km",
-    segments: [{ chainage: "0-19.84 km", division: "LMSD Baramati" }],
-    teams: [{ teamName: "Team 1", members: [{ name: "Mali", post: "AEE", mobile: "7798430251" }] }],
-  },
-  {
-    line: "220 kV Jeur-I",
-    length: "50.69 km",
-    segments: [{ chainage: "0-50.69 km", division: "LMSD Baramati" }],
-    teams: [{ teamName: "Team 1", members: [{ name: "Mali", post: "AEE", mobile: "7798430251" }] }],
-  },
-  {
-    line: "220 kV Jeur-II",
-    length: "50.69 km",
-    segments: [{ chainage: "0-50.69 km", division: "LMSD Baramati" }],
-    teams: [{ teamName: "Team 1", members: [{ name: "Mali", post: "AEE", mobile: "7798430251" }] }],
-  },
-];
-
-const MAX_TEAMS_PER_LINE = 5;
-const MAX_MEMBERS_PER_TEAM = 5;
-const MIN_MEMBERS_PER_TEAM = 1;
-
-function getOrCreateFolder_() {
-  const it = DriveApp.getFoldersByName(FOLDER_NAME);
-  return it.hasNext() ? it.next() : DriveApp.createFolder(FOLDER_NAME);
-}
-
-function getOrCreateSpreadsheet_() {
-  const folder = getOrCreateFolder_();
-  const files = folder.getFilesByName(SHEET_NAME);
-  if (files.hasNext()) {
-    return SpreadsheetApp.open(files.next());
-  }
-  const ss = SpreadsheetApp.create(SHEET_NAME);
-  const file = DriveApp.getFileById(ss.getId());
-  folder.addFile(file);
-  DriveApp.getRootFolder().removeFile(file); // keep it only inside our folder
+function book_() {
+  var props = PropertiesService.getScriptProperties(), id = props.getProperty('SHEET_ID');
+  if (id) return SpreadsheetApp.openById(id);
+  var ss = SpreadsheetApp.create('Karjat Lines contacts');
+  props.setProperty('SHEET_ID', ss.getId());
+  ss.getSheets()[0].setName('Contacts');
   return ss;
 }
 
-function sheetNameForLine_(lineName) {
-  // Sheet tab names max 100 chars & can't contain []*?/\:
-  return lineName.replace(/[\[\]\*\?\/\\:]/g, "").substring(0, 90);
+function read_() {
+  var props = PropertiesService.getScriptProperties();
+  if (!props.getProperty('SHEET_ID')) return { lines: {}, at: null };
+  var rows = book_().getSheetByName('Contacts').getDataRange().getValues().slice(1), lines = {};
+  rows.forEach(function (r) {
+    var id = String(r[0]); if (!id) return;
+    var teams = lines[id] = lines[id] || [];
+    if (!r[3]) return;                                   // a line with nobody listed
+    var t = teams.filter(function (x) { return x.teamName === String(r[1]) && x.office === String(r[2]); })[0];
+    if (!t) { t = { teamName: String(r[1]), office: String(r[2]), members: [] }; teams.push(t); }
+    t.members.push({ name: String(r[3]), post: String(r[4]), mobile: String(r[5]) });
+  });
+  return { lines: lines, at: props.getProperty('SAVED_AT') };
 }
 
-function INIT_() {
-  const ss = getOrCreateSpreadsheet_();
-
-  // Remove default blank sheet if present and unused
-  const defaultSheet = ss.getSheetByName("Sheet1");
-
-  SEED_LINES.forEach((lineObj) => {
-    const tabName = sheetNameForLine_(lineObj.line);
-    let sheet = ss.getSheetByName(tabName);
-    if (!sheet) sheet = ss.insertSheet(tabName);
-    sheet.clear();
-
-    sheet.getRange(1, 1, 1, 2).setValues([["Line", lineObj.line]]).setFontWeight("bold");
-    sheet.getRange(2, 1, 1, 2).setValues([["Length", lineObj.length]]);
-
-    let row = 4;
-    sheet.getRange(row, 1, 1, 2).setValues([["Chainage", "Division"]]).setFontWeight("bold");
-    row++;
-    lineObj.segments.forEach((seg) => {
-      sheet.getRange(row, 1, 1, 2).setValues([[seg.chainage, seg.division]]);
-      row++;
-    });
-
-    row += 1;
-    const headerRow = row;
-    sheet.getRange(row, 1, 1, 5).setValues([["Team", "Member #", "Name", "Post", "Mobile"]]).setFontWeight("bold");
-    row++;
-    lineObj.teams.forEach((team) => {
-      team.members.forEach((m, i) => {
-        sheet.getRange(row, 1, 1, 5).setValues([[team.teamName, i + 1, m.name, m.post, m.mobile]]);
-        row++;
+/** Turns the posted lines into rows, or throws if anything is not as expected. */
+function rows_(lines) {
+  var out = [], ids = Object.keys(lines || {});
+  if (!ids.length || ids.length > 40) throw new Error('No lines to save.');
+  var txt = function (v, n) { v = String(v == null ? '' : v).trim(); if (v.length > n || /^[=+@-]/.test(v)) throw new Error('This text is not allowed: ' + v.slice(0, 20)); return v; };
+  ids.forEach(function (id) {
+    if (!/^[a-z0-9]{2,30}$/.test(id) || !Array.isArray(lines[id]) || lines[id].length > 5) throw new Error('Too many teams on a line.');
+    if (!lines[id].length) out.push([id, '', '', '', '', '']);
+    lines[id].forEach(function (t) {
+      if (!Array.isArray(t.members) || !t.members.length || t.members.length > 5) throw new Error('A team needs 1 to 5 people.');
+      t.members.forEach(function (m) {
+        if (!/^\d{10,11}$/.test(String(m.mobile)) || !txt(m.name, 60)) throw new Error('A name or mobile number is missing.');
+        out.push([id, txt(t.teamName, 40), txt(t.office, 60), txt(m.name, 60), txt(m.post, 30), String(m.mobile)]);
       });
     });
-
-    sheet.autoResizeColumns(1, 5);
-    sheet.setFrozenRows(headerRow);
   });
-
-  if (defaultSheet && ss.getSheets().length > 1) {
-    ss.deleteSheet(defaultSheet);
-  }
-
-  return ss.getUrl();
+  return out;
 }
 
-function readLineFromSheet_(sheet) {
-  const data = sheet.getDataRange().getValues();
-  const lineName = data[0][1];
-  const length = data[1][1];
-
-  const segments = [];
-  let r = 4; // 0-indexed row 4 = "Chainage/Division" header
-  r++; // move past header
-  while (r < data.length && data[r][0] && data[r][0] !== "Team") {
-    segments.push({ chainage: data[r][0], division: data[r][1] });
-    r++;
-  }
-
-  // find the "Team" header row
-  while (r < data.length && data[r][0] !== "Team") r++;
-  r++; // past header
-
-  const teamsMap = {};
-  const teamOrder = [];
-  for (; r < data.length; r++) {
-    const row = data[r];
-    if (!row[0]) continue;
-    const teamName = String(row[0]);
-    if (!teamsMap[teamName]) {
-      teamsMap[teamName] = [];
-      teamOrder.push(teamName);
-    }
-    teamsMap[teamName].push({ name: row[2], post: row[3], mobile: String(row[4]) });
-  }
-  const teams = teamOrder.map((t) => ({ teamName: t, members: teamsMap[t] }));
-
-  return { line: lineName, length: length, segments: segments, teams: teams };
+function checkPin_(pin) {
+  var want = PropertiesService.getScriptProperties().getProperty('EDIT_PIN'), cache = CacheService.getScriptCache(), bad = Number(cache.get('bad') || 0);
+  if (!want || want.length < 6) throw new Error('Set EDIT_PIN (6 characters or more) in the script properties first.');
+  if (bad >= 10) throw new Error('Too many wrong PINs. Try again in 15 minutes.');
+  if (String(pin) !== want) { cache.put('bad', String(bad + 1), 900); throw new Error('Wrong PIN.'); }
 }
 
-function getAllData_() {
-  const ss = getOrCreateSpreadsheet_();
-  const sheets = ss.getSheets();
-  if (sheets.length === 0 || (sheets.length === 1 && sheets[0].getName() === "Sheet1")) {
-    INIT_();
-  }
-  const fresh = getOrCreateSpreadsheet_();
-  return fresh
-    .getSheets()
-    .filter((s) => s.getLastRow() > 0)
-    .map(readLineFromSheet_);
-}
-
-function saveTeamsForLine_(lineName, teams) {
-  if (!Array.isArray(teams) || teams.length > MAX_TEAMS_PER_LINE) {
-    throw new Error("A line can have at most " + MAX_TEAMS_PER_LINE + " teams.");
-  }
-  teams.forEach((t) => {
-    if (!t.members || t.members.length < MIN_MEMBERS_PER_TEAM || t.members.length > MAX_MEMBERS_PER_TEAM) {
-      throw new Error(
-        "Each team needs between " + MIN_MEMBERS_PER_TEAM + " and " + MAX_MEMBERS_PER_TEAM + " members."
-      );
-    }
-  });
-
-  const ss = getOrCreateSpreadsheet_();
-  const tabName = sheetNameForLine_(lineName);
-  const sheet = ss.getSheetByName(tabName);
-  if (!sheet) throw new Error("Line not found: " + lineName);
-
-  const existing = readLineFromSheet_(sheet);
-
+function write_(sheet, rows) {
   sheet.clear();
-  sheet.getRange(1, 1, 1, 2).setValues([["Line", existing.line]]).setFontWeight("bold");
-  sheet.getRange(2, 1, 1, 2).setValues([["Length", existing.length]]);
-
-  let row = 4;
-  sheet.getRange(row, 1, 1, 2).setValues([["Chainage", "Division"]]).setFontWeight("bold");
-  row++;
-  existing.segments.forEach((seg) => {
-    sheet.getRange(row, 1, 1, 2).setValues([[seg.chainage, seg.division]]);
-    row++;
-  });
-
-  row += 1;
-  const headerRow = row;
-  sheet.getRange(row, 1, 1, 5).setValues([["Team", "Member #", "Name", "Post", "Mobile"]]).setFontWeight("bold");
-  row++;
-  teams.forEach((team) => {
-    team.members.forEach((m, i) => {
-      sheet.getRange(row, 1, 1, 5).setValues([[team.teamName, i + 1, m.name, m.post, m.mobile]]);
-      row++;
-    });
-  });
-  sheet.autoResizeColumns(1, 5);
-  sheet.setFrozenRows(headerRow);
-
-  return readLineFromSheet_(sheet);
+  var all = [HEAD].concat(rows);
+  sheet.getRange(1, 1, all.length, HEAD.length).setNumberFormat('@').setValues(all);
+  sheet.setFrozenRows(1);
 }
 
-function jsonOut_(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
-}
-
-function doGet(e) {
-  const action = (e.parameter.action || "getData").toLowerCase();
-  try {
-    if (action === "init") {
-      const url = INIT_();
-      return jsonOut_({ ok: true, message: "Initialized", sheetUrl: url });
-    }
-    if (action === "getdata") {
-      return jsonOut_({ ok: true, lines: getAllData_() });
-    }
-    return jsonOut_({ ok: false, error: "Unknown action: " + action });
-  } catch (err) {
-    return jsonOut_({ ok: false, error: String(err) });
-  }
+function doGet() {
+  try { var d = read_(); return json_({ ok: true, lines: d.lines, at: d.at }); } catch (e) { return json_({ ok: false, error: e.message }); }
 }
 
 function doPost(e) {
+  var lock = LockService.getScriptLock();
   try {
-    const body = JSON.parse(e.postData.contents);
-    const action = (body.action || "").toLowerCase();
-    if (action === "saveteams") {
-      const result = saveTeamsForLine_(body.line, body.teams);
-      return jsonOut_({ ok: true, line: result });
+    lock.waitLock(15000);
+    var b = JSON.parse(e.postData.contents);
+    if (b.action !== 'save') throw new Error('Unknown request.');
+    checkPin_(b.pin);
+    var rows = rows_(b.lines), props = PropertiesService.getScriptProperties(), was = props.getProperty('SAVED_AT');
+    if (was && was !== b.was) throw new Error('Someone else saved changes after you opened this page. Reload it and edit again.');
+    var ss = book_(), sheet = ss.getSheetByName('Contacts'), old = sheet.getDataRange().getValues().slice(1), at = new Date().toISOString();
+    if (was && old.length) {
+      var h = ss.getSheetByName('History') || ss.insertSheet('History');
+      h.getRange(h.getLastRow() + 1, 1, old.length, HEAD.length + 1).setNumberFormat('@').setValues(old.map(function (r) { return [was].concat(r.map(String)); }));
     }
-    return jsonOut_({ ok: false, error: "Unknown action: " + action });
+    write_(sheet, rows);
+    props.setProperty('SAVED_AT', at);
+    var d = read_();
+    return json_({ ok: true, lines: d.lines, at: d.at });
   } catch (err) {
-    return jsonOut_({ ok: false, error: String(err) });
-  }
+    return json_({ ok: false, error: err.message });
+  } finally { lock.releaseLock(); }
 }
+
+function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }

@@ -1,4 +1,4 @@
-// Run: node --test tests/
+// Run: node --test tests/*.test.js
 const test = require('node:test'), assert = require('node:assert');
 const M = require('../network-model.js');
 const V = M.VARIANTS[0], prior = Float64Array.from(M.BUSES, b => b.inj);

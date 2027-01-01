@@ -25,6 +25,11 @@
     pin: '<path d="M12 21s7-6.2 7-11.500a7 7 0 1 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
     zone: '<path d="M4 8 10 3l9 4 1 9-8 5-8-4z"/><path d="M10 3l2 18M4 8l16 8"/>',
     cloud: '<path d="M7 18a4.5 4.5 0 0 1-.4-9A6 6 0 0 1 18 10.500a3.8 3.8 0 0 1-.5 7.500z"/>',
+    phone: '<path d="M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/>',
+    chat: '<path d="M4 20l1.500-4.500A8 8 0 1 1 8.500 18.500z"/>',
+    copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+    back: '<path d="M15 5l-7 7 7 7"/>', next: '<path d="M9 5l7 7-7 7"/>', plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>',
+    download: '<path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14"/>',
     gauge2: '<path d="M4 18a8 8 0 1 1 16 0"/><path d="m12 14 4-5"/><circle cx="12" cy="14" r="1.4"/>',
   };
   const icon = (n, cls = 'icon') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ''}</svg>`;
@@ -32,21 +37,18 @@
 
   const NAV = [
     { sec: 'Lines' },
-    { id: 'home', href: 'index.html#/', label: 'Home map', ic: 'home' },
-    { id: 'lmsd', href: 'index.html#/lmsd', label: 'LMSD map', ic: 'zone' },
-    { id: 'maintenance', href: 'index.html#/maintenance', label: 'Maintenance', ic: 'report' },
-    { id: 'coordinates', href: 'index.html#/coordinates', label: 'Coordinates', ic: 'pin' },
-    { id: 'statewide', href: 'index.html#/statewide', label: 'Statewide', ic: 'map' },
+    { id: 'home', href: 'index.html#/', label: 'Line desk', ic: 'pin' },
+    { id: 'contacts', href: 'index.html#/contacts', label: 'Contacts', ic: 'users' },
     { id: 'weather', href: 'index.html#/weather', label: 'Weather', ic: 'cloud' },
-    { id: 'teams', href: 'index.html#/teams', label: 'LMSD teams', ic: 'users' },
+    { id: 'substations', href: 'index.html#/substations', label: 'Substations', ic: 'map' },
     { sec: 'Network study' },
     { id: 'network', href: 'network.html', label: 'Network & Outage', ic: 'sld' },
     { sec: 'Other pages' },
     { id: 'diagnostic', href: 'https://merastoragedata.github.io/trial/', label: 'Diagnostic Portal', ic: 'gauge2' },
     { id: 'energy', href: 'https://merastoragedata.github.io/energy-audit/', label: 'Energy Audit', ic: 'bolt' },
   ];
-  const pages = NAV.filter(n => n.id), TABS = [['home', 'Home'], ['network', 'Outage'], ['statewide', 'Statewide'], ['weather', 'Weather']];
-  const here = () => { if (/network\.html$/.test(location.pathname)) return 'network'; const h = location.hash.replace(/^#\/?/, ''); return pages.some(p => p.id === h) ? h : 'home'; };
+  const pages = NAV.filter(n => n.id), TABS = [['home', 'Line desk'], ['network', 'Outage'], ['contacts', 'Contacts'], ['weather', 'Weather']];
+  const here = () => { if (/network\.html$/.test(location.pathname)) return 'network'; const h = location.hash.replace(/^#\/?/, '').split('/')[0]; return pages.some(p => p.id === h) ? h : 'home'; };
   const link = n => `<a href="${n.href}" data-id="${n.id}">${icon(n.ic)}<span>${esc(n.label)}</span></a>`;
 
   // ---------- day / dark and animations. Own keys: the other portals on this address must not change the look here.
@@ -67,7 +69,7 @@
   /** Top bar of a page, as HTML. */
   function top(title, sub) {
     return `<span class="menu-btn" hidden></span><div class="tt"><h1>${esc(title)}</h1>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}</div><div class="sp"></div>
-      <button class="btn sm" data-act="find" id="ask" aria-label="Find a page or line" title="Find a page or line (Ctrl+K)">${icon('search')}<span>Find</span><span class="kbd">Ctrl K</span></button>
+      <button class="btn sm" data-act="find" id="ask" aria-label="Find a page, line or person" title="Find a page or line (Ctrl+K)">${icon('search')}<span>Find</span><span class="kbd">Ctrl K</span></button>
       <button class="btn ghost sm" data-act="theme" id="theme" aria-label="Dark view on or off" title="${dark() ? 'Day view' : 'Dark view'}" aria-pressed="${dark()}">${icon(dark() ? 'sun' : 'moon')}</button>
       <button class="btn ghost sm" data-act="motion" id="motion" aria-label="Animations on or off" title="Animations ${moving() ? 'on' : 'off'}" aria-pressed="${moving()}">${icon('spark')}</button>`;
   }
@@ -81,7 +83,7 @@
     const close = () => { m.remove(); document.removeEventListener('keydown', key); if (prev && prev.isConnected) prev.focus(); };
     const key = e => {
       if (e.key === 'Escape') close();
-      if (e.key === 'Tab') { const f = $$('a,button,input', m), a = f[0], z = f[f.length - 1]; if (!f.length) return; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } }
+      if (e.key === 'Tab') { const f = $$('a,button:not([disabled]),input,select', m).filter(x => x.offsetParent), a = f[0], z = f[f.length - 1]; if (!f.length) return; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } }
     };
     m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) close(); });
     document.addEventListener('keydown', key); document.body.append(m); mount(m, close); ($('input,a,button', m) || m.firstElementChild).focus(); return close;
@@ -92,7 +94,7 @@
     paint();
   }
   function palette() {
-    modal(`<div class="cmdk"><input id="q" placeholder="Go to a page${here() === 'network' ? ', or trip a line… e.g. “Jeur”' : '…'}" aria-label="Find" autocomplete="off"><div id="opts" style="padding:8px 0;max-height:50vh;overflow:auto"></div></div>`, 'Find', (m, close) => {
+    modal(`<div class="cmdk"><input id="q" placeholder="Go to a page${here() === 'network' ? ', or trip a line… e.g. “Jeur”' : ', line or person… e.g. “Jeur”'}" aria-label="Find" autocomplete="off"><div id="opts" style="padding:8px 0;max-height:50vh;overflow:auto"></div></div>`, 'Find', (m, close) => {
       const q = $('#q', m), box = $('#opts', m); let opts = [], on = 0;
       const mark = () => $$('.opt', box).forEach((o, i) => { o.classList.toggle('on', i === on); if (i === on) o.scrollIntoView({ block: 'nearest' }); });
       const run = i => { const o = opts[i]; if (o) { close(); o.run(); } };
@@ -118,7 +120,7 @@
     $$('.nav a').forEach(a => set(a, a.dataset.id === id)); $$('.tabbar a').forEach(a => set(a, a.dataset.id === tab));
     const ind = $('.nav .ind'), on = $('.nav a.on'); ind.style.height = on.offsetHeight + 'px'; ind.style.transform = `translateY(${on.offsetTop}px)`; ind.style.opacity = 1;
   }
-  const Lines = window.Lines = { icon, esc, top, toast, moving: () => moving() && !matchMedia('(prefers-reduced-motion: reduce)').matches, items: null };
+  const Lines = window.Lines = { icon, esc, top, toast, modal, moving: () => moving() && !matchMedia('(prefers-reduced-motion: reduce)').matches, items: null };
   $$('[data-top]').forEach(h => { h.innerHTML = top(h.dataset.top, h.dataset.sub); });
   addEventListener('hashchange', mark); addEventListener('resize', mark); mark(); paint();
   if (document.fonts) document.fonts.ready.then(mark);

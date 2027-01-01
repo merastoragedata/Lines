@@ -297,6 +297,8 @@
   Lines.items = () => M.KARJAT.map(id => ({ ic: 'flash', label: `${st.out.has(id) ? 'Restore' : 'Trip'} ${short(id)}`, run: () => toggle(id) }));
 
   calibrate(); layout(); setVb(); loadPanel(); checkPanel(); update();
+  // opened from a line on the Line desk: trip that line straight away
+  (new URLSearchParams(location.search).get('trip') || '').split(',').forEach(id => { if (M.KARJAT.includes(id) && !st.out.has(id)) toggle(id); });
   // open on the whole network, then move in to Karjat unless the user has already started
   if (innerWidth < 700 || calm) { vb = KAR.sch.slice(); setVb(); }
   else {

@@ -15,22 +15,9 @@ test('km 0 is Karjat, full length is the far end, and the pin moves forward', ()
   D.REGISTER.forEach(l => { assert.ok(G.dist(G.point(l, 0), G.at('karjat')) < 0.01); assert.ok(G.dist(G.point(l, l.km), G.at(l.end)) < 0.01, l.id); assert.ok(G.dist(G.point(l, l.km * .4), G.point(l, l.km * .6)) > l.km * .1); });
   assert.ok(G.dist(G.point(L('girawali'), 8), G.at('lilo')) < 0.01, 'tee');
 });
-test('office at a distance, with the neighbour near a boundary', () => {
-  const g = L('girawali');
-  assert.equal(G.office(g, 20).name, 'LMSD Lonikand'); assert.equal(G.office(g, 60).name, '400 kV LMSD Lamboti'); assert.equal(G.office(g, 214.6).name, 'LMSD Girwali');
-  assert.equal(G.office(g, 60).near, null); assert.equal(G.office(g, 36).near, '400 kV LMSD Lamboti'); assert.equal(G.office(g, 39).near, 'LMSD Lonikand'); assert.equal(G.office(g, 86).near, 'LMSD Girwali');
-  assert.equal(G.office(L('jeur'), 1).near, null);
+test('no fault or tower location tools are left', () => {
+  for (const f of ['desk.js', 'geo.js', 'pages.js', 'lines.css', 'index.html', 'contacts.js', 'shell.js']) assert.ok(!/fault|tower|locator/i.test(fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/default/gi, '')), f);
 });
-test('register lengths that cannot be trusted are found', () => {
-  assert.deepEqual(Object.fromEntries(D.REGISTER.map(l => [l.id, G.check(l).kind])), { girawali: 'ok', lonikand: 'straight', ahilyanagar: 'ok', belwandi: 'route', bhigwan: 'ok', shirsuphal: 'short', jeur: 'ok', puneeast: 'about' });
-});
-test('search limit holds every point that the length allows, and the pin', () => {
-  const l = L('jeur'), km = 25, r = G.limits(l, km), pin = G.point(l, km), a = G.at('karjat'), b = G.at('jeur');
-  assert.ok(G.dist(pin, a) <= km && G.dist(pin, b) <= l.km - km);
-  let far = 0; for (let la = 18; la < 18.8; la += .01) for (let lo = 74.6; lo < 75.4; lo += .01) { const p = [la, lo]; if (G.dist(p, a) <= km && G.dist(p, b) <= l.km - km) far = Math.max(far, G.dist(p, pin)); }
-  assert.ok(r.off >= far - 0.6 && r.off < far + 1.5, r.off + ' vs ' + far); assert.equal(G.limits(L('shirsuphal'), 5), null);
-});
-
 const person = { name: 'A B', post: 'AE', mobile: '9876543210' };
 test('contacts: numbers tidied, mistakes reported, empty rows dropped', () => {
   for (const m of ['+91 98765 43210', '098765-43210', '919876543210', '9876543210']) assert.equal(C.digits(m), '9876543210');

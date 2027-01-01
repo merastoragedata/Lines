@@ -130,7 +130,7 @@
   const PAGES = { contacts, weather, substations }, OLD = { lmsd: ['', 'office'], statewide: ['', 'wide'], maintenance: ['contacts'], teams: ['contacts'], coordinates: ['substations'] };
   let now = null, redraw = null;
   function route() {
-    const [a, id, km] = location.hash.replace(/^#\/?/, '').split('/');
+    const [a, id] = location.hash.replace(/^#\/?/, '').split('/');
     if (OLD[a]) { if (OLD[a][1]) K.st[OLD[a][1]] = true; location.replace('#/' + OLD[a][0]); return; }
     const page = PAGES[a] ? a : 'desk';
     if (page !== now) {
@@ -138,7 +138,7 @@
       root.className = ''; void root.offsetWidth; root.className = 'enter'; scrollTo(0, 0);
       const t = { desk: 'Line desk', contacts: 'Contacts', weather: 'Weather', substations: 'Substations' }[page]; document.title = t + ' · 400 kV Karjat lines';
     }
-    if (page === 'desk') K.select(a === 'line' ? id : null, km);
+    if (page === 'desk') K.select(a === 'line' ? id : null);
   }
   Lines.items = () => [...D.REGISTER.map(l => ({ ic: 'pin', label: l.name, run: () => { location.hash = '#/line/' + l.id; } })),
     ...[...new Map(D.REGISTER.flatMap(l => C.st.lines[l.id].flatMap(t => t.members.map(m => [m.name + m.mobile, m])))).values()].map(m => ({ ic: 'phone', label: `${m.name}, ${m.post}, ${K.nice(m.mobile)}`, run: () => { ct.q = m.name; ct.by = 'person'; if (now === 'contacts') contacts(); else location.hash = '#/contacts'; } }))];

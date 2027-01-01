@@ -1,4 +1,14 @@
 /* Grid diagram page, on top of the Energy Audit style sheets */
+.s400 .k220,.s400 .t220,.s220 .k400,.s220 .t400{display:none}
+.vK .e.k400{color:#E100E1}.vK .e.k220{color:var(--k2)}[data-theme=dark] .vK .e.k400{color:#F472F4}
+.e.bar .cas{stroke:var(--cv);stroke-width:10}.e.bar .s,.e.bar.k400 .s{stroke-width:5}.e.bar .run{stroke-width:7}
+.e.bar.plan .s{stroke-dasharray:22 9 4 9;stroke-linecap:butt;opacity:.85}.e.bar.ask .s{stroke-dasharray:1 11;stroke-linecap:round}
+.e .dot{fill:currentColor;stroke:none}.e .md{stroke:var(--ink);stroke-width:4;stroke-linecap:round}.e.bar .md{stroke-width:8;stroke-linecap:butt}
+.e .mt,.mt{font:400 13px var(--font);fill:var(--ink-2);paint-order:stroke;stroke:var(--halo);stroke-width:4px;stroke-linejoin:round;pointer-events:none}.vK .mt{font-size:20px;stroke-width:7px}.vK .mt.big{font-size:22px}
+.nd .bb{stroke:var(--ink);stroke-width:13}.nd .b22{stroke:#1746E0}.nd .b42{stroke:#E100E1}[data-theme=dark] .nd .b22{stroke:#3B82F6}[data-theme=dark] .nd .b42{stroke:#F472F4}.nd .hit{stroke:transparent;stroke-width:46}
+.nd.bus .bt{font-size:23px;stroke-width:8px}.nd.bus.kar .bt{font-size:31px}.nd.bus.on .bb{stroke:var(--a1)}.nd.bus:focus-visible .bb{stroke-width:19}
+.gt{font:600 34px var(--font);fill:var(--ink)}.cb .gap{fill:var(--cv);stroke:var(--ink);stroke-width:4}.vK .rd{font-size:24px;stroke-width:9px}
+.sel .e:not(.hot):not(.way) :is(.md,.dot,.mt){opacity:.13}
 .gx{--k4:#A21CAF;--k2:#1D4ED8;--cv:#FBFCFE;--halo:#FBFCFE}[data-theme=dark] .gx{--k4:#E879F9;--k2:#60A5FA;--cv:#0D1524;--halo:#0D1524}
 .gwork{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:18px;align-items:start}
 .gstage,.gpanel{padding:0;overflow:hidden}
@@ -37,3 +47,6 @@
 @media(max-width:600px){.gtools{padding:10px}.gtools .sp{display:none}.gtools .seg{flex:1 1 100%}.gtools .seg button{flex:1;text-align:center}.gtools #find{flex:1 1 130px;width:auto}#print{display:none}#grid{height:60vh;min-height:380px}}
 @media(prefers-reduced-motion:reduce){#grid *{animation:none!important}.draw .e .s{stroke-dashoffset:0}}
 @media print{@page{size:A3 landscape;margin:8mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body *{visibility:hidden}.gstage,.gstage *{visibility:visible}html,body{height:100vh;overflow:hidden}.gstage{position:fixed;inset:0;border:0;box-shadow:none;background:#fff}.gtools{display:none}#grid{height:88vh!important;background:#fff}.gx *{animation:none!important}.gx>*{opacity:1!important;transform:none!important;filter:none!important}.main,.shell{padding:0!important;margin:0!important}.draw .e .s{stroke-dashoffset:0}.e .run,.pulse{display:none!important}}
+.gx .legend .mdk{width:24px;height:16px;border:0;background:linear-gradient(var(--ink),var(--ink)) center/4px 100% no-repeat,linear-gradient(var(--k2),var(--k2)) center/100% 3px no-repeat}.gx .legend .bk{border-top:8px solid var(--ink)}
+.gstage:has(.vK) .lS,.gstage:has(.vS) .lK{display:none}
+.gstage:has(.vK) .legend :is(.k4,.pl){color:#E100E1}[data-theme=dark] .gstage:has(.vK) .legend :is(.k4,.pl){color:#F472F4}

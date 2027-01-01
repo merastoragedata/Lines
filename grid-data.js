@@ -2,26 +2,27 @@
    Sources: SLDC 400 kV screens of 05.09.2025 and 14.11.2025, MSETCL 220 kV single line diagram of 31.07.2024 with the
    handwritten Karjat changes, and the SCADA screen at Karjat of 01.01.2027.
 
-   NODES  id: [name, levels, [x, y] in the Karjat view, [x, y] in the Maharashtra view]   0 = not in that view
-   LINES  'from to circuits | options'    options: via=…  plan (not charged)  open (normally open)  ? (please confirm)  S / K (that view only) */
+   NODES  id: [name, levels, 1 if in the Karjat view (drawn by grid-bars.js), [x, y] in the Maharashtra view]   0 = not in that view
+   LINES  'from to circuits | options'    options, in this order: plan (not charged)  open (normally open)  ? (please confirm)  S / K (that view only)
+          on=2: Loni Deokar   stations looped into or tapped on circuit 2 only, in order; * = on every circuit;  via=remark */
 (function (root, f) { if (typeof module === 'object' && module.exports) module.exports = f(); else root.GridData = f(); })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
   const N = {
     // ---- 400 kV, and 400/220 kV
-    karjat: ['Karjat', '4,2', [14, 9], [20, 12.5]],
-    lonikand2: ['Lonikand II', '4,2', [9, 9], [16.5, 12.5]], lonikand1: ['Lonikand I', '4,2', [6, 9], [14, 12.5]],
-    chakan: ['Chakan', '4', [4.2, 7], [12, 10]], talegaon: ['Talegaon PG', '4', [2, 9], [10, 11.5]], punegis: ['Pune GIS', '4', [4.2, 4.6], [14, 8.5]],
-    jejuri: ['Jejuri', '4,2', [6, 12.2], [14, 15.5]], koyna4: ['Koyna Stage 4', '4', [2, 13.2], [8, 17]], newkoyna: ['New Koyna', '4', [1.6, 15.8], [5, 18.5]],
-    karad: ['Karad', '4,2', [4, 18.2], [10, 19.5]], kolhapur3: ['Talandage (Kolhapur 3)', '4,2', [6, 20.4], [10, 23]], alkud: ['Alkud', '4,2', [10.4, 21.4], [14, 22.5]],
-    solapurpg: ['Solapur PG', '4,2', [16.6, 19.6], [21, 20.7]], lamboti: ['Lamboti', '4,2', [18.6, 16.8], [22, 18.5]],
-    girawali: ['Girawali (Parli 2)', '4,2', [23.4, 9], [26, 12.5]], kallam: ['Kallam PG', '4', [19, 6.4], [23, 10.3]], parlipg: ['Parli PG', '4,2', [23.6, 5.4], [25.6, 9]],
-    newparli: ['New Parli PG', '4', [25.8, 7], [28.2, 10.6]], kumbhargaon: ['Kumbhargaon', '4,2', [26.6, 9], [29.4, 14.2]],
-    chandrapur2: ['Chandrapur 2', '4', [28.8, 10.8], [33.4, 15.6]], chandrapur: ['Chandrapur', '4,2', [28.8, 7.4], [34.6, 13]],
-    babhaleshwar: ['Babhaleshwar', '4,2', [13.4, 1], [14, 5.5]], puneeast: ['Pune East', '4', [11.4, 7.2], [17.4, 10.4]],
+    karjat: ['Karjat', '4,2', 1, [20, 12.5]],
+    lonikand2: ['Lonikand II', '4,2', 1, [16.5, 12.5]], lonikand1: ['Lonikand I', '4,2', 1, [14, 12.5]],
+    chakan: ['Chakan', '4', 1, [12, 10]], talegaon: ['Talegaon PG', '4', 1, [10, 11.5]], punegis: ['Pune GIS', '4', 1, [14, 8.5]],
+    jejuri: ['Jejuri', '4,2', 1, [14, 15.5]], koyna4: ['Koyna Stage 4', '4', 1, [8, 17]], newkoyna: ['New Koyna', '4', 1, [5, 18.5]],
+    karad: ['Karad', '4,2', 1, [10, 19.5]], kolhapur3: ['Talandage (Kolhapur 3)', '4,2', 1, [10, 23]], alkud: ['Alkud', '4,2', 1, [14, 22.5]],
+    solapurpg: ['Solapur PG', '4,2', 1, [21, 20.7]], lamboti: ['Lamboti', '4,2', 1, [22, 18.5]],
+    girawali: ['Girawali (Parli 2)', '4,2', 1, [26, 12.5]], kallam: ['Kallam PG', '4', 1, [23, 10.3]], parlipg: ['Parli PG', '4,2', 1, [25.6, 9]],
+    newparli: ['New Parli PG', '4', 1, [28.2, 10.6]], kumbhargaon: ['Kumbhargaon', '4,2', 1, [29.4, 14.2]],
+    chandrapur2: ['Chandrapur 2', '4', 1, [33.4, 15.6]], chandrapur: ['Chandrapur', '4,2', 1, [34.6, 13]],
+    babhaleshwar: ['Babhaleshwar', '4,2', 1, [14, 5.5]], puneeast: ['Pune East', '4', 1, [17.4, 10.4]],
     // west
     kala: ['Kala', '4', 0, [6, .4]], tarapur: ['Tarapur', '4', 0, [1, 2]], kudus: ['Kudus', '4', 0, [5, 3]], boisarpg: ['Boisar PG', '4,2', 0, [1, 5]],
-    padghe: ['Padghe', '4,2', 0, [5.4, 6.5]], padghapg: ['Padgha PG', '4', 0, [2.8, 7.4]], kalwa: ['Kalwa', '4,2', 0, [6.6, 9]], vikhroli: ['Vikhroli', '4', 0, [4, 10.6]],
-    navimumbai: ['Navi Mumbai PG', '4', 0, [1.6, 12.2]], kharghar: ['Kharghar', '4,2', 0, [7, 11.9]], nagothane: ['Nagothane', '4,2', 0, [4.6, 14.6]],
+    padghe: ['Padghe', '4,2', 0, [5.4, 6.5]], padghapg: ['Padgha PG', '4', 0, [2.8, 7.4]], kalwa: ['Kalwa', '4,2', 1, [6.6, 9]], vikhroli: ['Vikhroli', '4', 1, [4, 10.6]],
+    navimumbai: ['Navi Mumbai PG', '4', 0, [1.6, 12.2]], kharghar: ['Kharghar', '4,2', 1, [7, 11.9]], nagothane: ['Nagothane', '4,2', 0, [4.6, 14.6]],
     dabhol: ['Dabhol', '4', 0, [1.6, 17]], jsw: ['JSW Jaigad', '4', 0, [2, 21]],
     // south
     kolhapurpg: ['Kolhapur PG', '4', 0, [6.2, 23.4]], mapusa: ['Mapusa (Goa)', '4', 0, [3, 25.4]], narendra: ['Narendra (Karnataka)', '4', 0, [6.4, 26]],
@@ -36,18 +37,18 @@
     satpura: ['Satpura', '4', 0, [32.4, .2]], bhilai: ['Bhilai', '4', 0, [35.2, .4]], mouda: ['Mouda', '4', 0, [36, 7]], betul: ['Betul', '4', 0, [38, 5.6]], raipur: ['Raipur', '4', 0, [38, 8.6]],
     bhadravati: ['Bhadravati', '4', 0, [31.8, 12.4]], dhariwal: ['Dhariwal', '4', 0, [36.4, 14.8]], chandrapursw: ['Chandrapur SW', '4', 0, [35.8, 17]],
     // ---- 220 kV
-    ahilyanagar: ['Ahilyanagar', '2', [13.4, 4.2], [18.9, 8.3]], bhose: ['Bhose (Belwandi)', '2', [12, 5.8], [18.9, 10.4]], supa: ['Supa MIDC', '2', [10.8, 4.2], 0],
-    jeurkhandke: ['Jeur Khandke', '2', [15.4, 2.6], 0], patoda: ['Patoda', '2', [17.2, 4.2], 0], beed: ['Beed', '2', [20.4, 4.2], 0],
-    shirsuphal: ['Shirsuphal', '2', [11.4, 11], [18.2, 14]], bhigwan: ['Bhigwan', '2', [13, 12.4], [19.6, 14.6]], jeur: ['Jeur', '2', [16.6, 11.6], [22.2, 14.4]],
-    kurkumbh: ['Kurkumbh', '2', [9.6, 11.8], 0], baramati: ['Baramati', '2', [9.6, 13.4], [17, 15.5]], jejuriold: ['Jejuri Old', '2', [7.6, 14.2], 0],
-    phursungi: ['Phursungi', '2', [3.9, 12.2], [11.4, 14.6]], theur: ['Theur', '2', [3.9, 10.6], [12, 13.2]],
-    walchand: ['Walchandnagar', '2', [12.4, 14.6], [18.4, 16.6]], phaltan: ['Phaltan MIDC', '2', [10, 15.6], [16.2, 17.1]], lonand: ['Lonand', '2', [6.6, 16], [13.4, 17.7]], bothe: ['Bothe', '2', [8.8, 17.2], 0],
-    tembhurni: ['Tembhurni', '2', [15, 13.4], [20.7, 15.7]], malinagar: ['Malinagar', '2', [14.6, 15], 0], pandharpur: ['Pandharpur', '2', [14, 16.8], [19.2, 18.5]], karkambh: ['Karkambh', '2', [17.8, 14.4], [21.9, 16.7]],
-    bhalwani: ['Bhalwani', '2', [11, 17.4], 0], khanapur: ['Khanapur', '2', [12.6, 18.6], 0], vita: ['Vita', '2', [8.4, 19.2], [13.2, 20.2]],
-    bale: ['Bale (Solapur 2)', '2', [20, 18], [23.9, 19.8]], southsolapur: ['South Solapur', '2', [19.6, 20.6], 0], narangwadi: ['Narangwadi', '2', [15, 20.6], 0], vairag: ['Vairag', '2', [20, 15.4], 0],
-    osmanabad: ['Osmanabad', '2', [21.6, 14], [24.8, 16]], paranda: ['Paranda', '2', [18.9, 12.4], 0], barshi: ['Barshi', '2', [19.6, 13.9], 0],
-    tuljapur: ['Tuljapur', '2', [22, 16.8], [25.2, 18]], murud: ['Murud', '2', [24, 14.8], [27, 16.6]], parli1: ['Parli 1', '2', [25.6, 12], [28, 13.6]],
-    waghala: ['Waghala (Nanded)', '2', [27, 13.2], [30, 12.2]],
+    ahilyanagar: ['Ahilyanagar', '2', 1, [18.9, 8.3]], bhose: ['Bhose (Belwandi)', '2', 1, [18.9, 10.4]], supa: ['Supa MIDC', '2', 1, 0],
+    jeurkhandke: ['Jeur Khandke', '2', 1, 0], patoda: ['Patoda', '2', 1, 0], beed: ['Beed', '2', 1, 0],
+    shirsuphal: ['Shirsuphal', '2', 1, [18.2, 14]], bhigwan: ['Bhigwan', '2', 1, [19.6, 14.6]], jeur: ['Jeur', '2', 1, [22.2, 14.4]],
+    kurkumbh: ['Kurkumbh', '2', 1, 0], baramati: ['Baramati', '2', 1, [17, 15.5]], jejuriold: ['Jejuri Old', '2', 1, 0],
+    phursungi: ['Phursungi', '2', 1, [11.4, 14.6]], theur: ['Theur', '2', 1, [12, 13.2]],
+    walchand: ['Walchandnagar', '2', 1, [18.4, 16.6]], phaltan: ['Phaltan MIDC', '2', 1, [16.2, 17.1]], lonand: ['Lonand', '2', 1, [13.4, 17.7]], bothe: ['Bothe', '2', 1, 0],
+    tembhurni: ['Tembhurni', '2', 1, [20.7, 15.7]], malinagar: ['Malinagar', '2', 1, 0], pandharpur: ['Pandharpur', '2', 1, [19.2, 18.5]], karkambh: ['Karkambh', '2', 1, [21.9, 16.7]],
+    bhalwani: ['Bhalwani', '2', 1, 0], khanapur: ['Khanapur', '2', 1, 0], vita: ['Vita', '2', 1, [13.2, 20.2]],
+    bale: ['Bale (Solapur 2)', '2', 1, [23.9, 19.8]], southsolapur: ['South Solapur', '2', 1, 0], narangwadi: ['Narangwadi', '2', 1, 0], vairag: ['Vairag', '2', 1, 0],
+    osmanabad: ['Osmanabad', '2', 1, [24.8, 16]], paranda: ['Paranda', '2', 1, 0], barshi: ['Barshi', '2', 1, 0],
+    tuljapur: ['Tuljapur', '2', 1, [25.2, 18]], murud: ['Murud', '2', 1, [27, 16.6]], parli1: ['Parli 1', '2', 1, [28, 13.6]],
+    waghala: ['Waghala (Nanded)', '2', 1, [30, 12.2]],
     nashik: ['Nashik', '2', 0, [9, 5.5]], navsari: ['Navsari (Gujarat)', '2', 0, [8, 1.8]], borivali: ['Borivali', '2', 0, [2.4, 9.2]], apta: ['Apta', '2', 0, [5, 13]],
     kandalgaon: ['Kandalgaon', '2', 0, [7.6, 15.2]], chinchwad: ['Chinchwad', '2', 0, [9.4, 13.2]],
     chalisgaon: ['Chalisgaon', '2', 0, [17, 3.9]], badnera: ['Badnera', '2', 0, [28.6, 5.4]], wardha: ['Wardha', '2', 0, [30.6, 6]], ambazari: ['Ambazari', '2', 0, [30.6, 3.6]],
@@ -56,8 +57,6 @@
   const L4 = `
 karjat lonikand2 2
 karjat girawali 2
-karjat kallam 2 | plan via=Loop of both Girawali circuits
-kallam girawali 2 | plan via=Loop of both Girawali circuits
 karjat puneeast 2 | plan
 puneeast lonikand2 2 | plan
 lonikand1 lonikand2 2
@@ -69,6 +68,7 @@ lonikand1 talegaon 1
 lonikand1 chakan 1
 chakan talegaon 1
 talegaon punegis 4
+punegis lonikand1 2 | plan
 talegaon kharghar 1
 talegaon vikhroli 1
 kharghar vikhroli 1
@@ -162,44 +162,42 @@ ahilyanagar bhose 1
 ahilyanagar babhaleshwar 1
 ahilyanagar jeurkhandke 1
 jeurkhandke babhaleshwar 1
-ahilyanagar babhaleshwar 1 | S via=Jeur Khandke
-bhose supa 1 | plan
-supa ahilyanagar 1 | plan
+ahilyanagar babhaleshwar 1 | S on=1: Jeur Khandke
 ahilyanagar patoda 2 | plan
-patoda beed 2 | via=Manjarsumba on one circuit
+patoda beed 2 | on=2: Manjarsumba
 beed girawali 2
 shirsuphal kurkumbh 1
 kurkumbh baramati 1
-shirsuphal baramati 1 | S via=Kurkumbh
-bhigwan baramati 1 | via=Baramati Agro, Kalyani
-bhigwan walchand 2 | via=Loni Deokar on one circuit
-walchand phaltan 2 | via=CSSKL Bhavaninagar on one circuit
+shirsuphal baramati 1 | S on=1: Kurkumbh
+bhigwan baramati 1 | on=1: Baramati Agro, Kalyani
+bhigwan walchand 2 | on=2: Loni Deokar
+walchand phaltan 2 | on=2: CSSKL Bhavaninagar
 phaltan lonand 1
 phaltan bothe 1
 lonand bothe 1
 baramati jejuri 1
-baramati jejuriold 1 | via=ISMT tap
+baramati jejuriold 1 | on=1: ISMT (tap)
 lonand jejuri 1
 lonand jejuriold 1
-lonand baramati 1 | S via=Jejuri Old
+lonand baramati 1 | S on=1: Jejuri Old
 jejuri phursungi 2
-phursungi theur 3 | via=Serum, Magarpatta on one circuit
+phursungi theur 3 | on=3: Serum, Magarpatta
 theur lonikand1 1
 lonikand1 lonikand2 1
-babhaleshwar lonikand1 1 | ? via=Ranjangaon
+babhaleshwar lonikand1 1 | ? on=1: Ranjangaon
 jeur solapurpg 1 | via=Tap ahead of VSSK, to Chincholi
-jeur karkambh 1 | open via=VSSK, where it is generally open
+jeur karkambh 1 | open on=1: VSSK via=Generally open at VSSK
 karkambh lamboti 1
 jeur tembhurni 1
 tembhurni malinagar 1
 malinagar pandharpur 1
-tembhurni pandharpur 1 | S via=Malinagar
+tembhurni pandharpur 1 | S on=1: Malinagar
 pandharpur lamboti 1
 pandharpur bhalwani 1
-bhalwani vita 1 | via=Varkute, Hivarwadi
+bhalwani vita 1 | on=1: Varkute, Hivarwadi
 pandharpur khanapur 1
 khanapur vita 1
-pandharpur vita 2 | S via=Bhalwani on one circuit, Khanapur on the other
+pandharpur vita 2 | S on=1: Bhalwani; 2: Khanapur
 vita karad 1
 solapurpg bale 2
 solapurpg southsolapur 2
@@ -215,54 +213,59 @@ jeur paranda 2 | plan
 osmanabad parlipg 1
 lamboti murud 1 | ? via=Drawn across the Bale and Tuljapur buses
 murud parli1 1
-parlipg parli1 3 | via=Harangul on one circuit
+parlipg parli1 3 | on=3: Harangul
 parli1 girawali 2
-girawali waghala 3 | via=Parli Unit 8 and Parbhani on one circuit
+girawali waghala 3 | on=3: Parli Unit 8, Parbhani
 babhaleshwar nashik 2 | S
 nashik navsari 1 | S
 navsari padghe 1 | S
-nashik padghe 1 | S ? via=Ghatghar
-nashik kalwa 1 | S ? via=Airoli
-boisarpg borivali 3 | S via=Boisar 2
+nashik padghe 1 | S ? on=1: Ghatghar
+nashik kalwa 1 | S ? on=1: Airoli
+boisarpg borivali 3 | S on=*: Boisar 2
 borivali kharghar 2 | S
-padghe kalwa 2 | S open via=Temghar, where the coupler is generally open
+padghe kalwa 2 | S open on=*: Temghar via=Generally open at the Temghar coupler
 kharghar kalwa 2 | S
 apta kalwa 1 | S ?
 apta nagothane 1 | S ?
 kandalgaon nagothane 1 | S ?
-kandalgaon karad 2 | S ? via=Pedambe, Koyna
+kandalgaon karad 2 | S ? on=*: Pedambe, Koyna
 kandalgaon lonand 1 | S
-kandalgaon chinchwad 1 | S ? via=Pirangut, Hinjewadi
-chinchwad phursungi 1 | S ? via=Parvati
-babhaleshwar waluj 2 | S via=Deogaon Rangari on one circuit, Bhenda on the other
+kandalgaon chinchwad 1 | S ? on=1: Pirangut, Hinjewadi
+chinchwad phursungi 1 | S ? on=1: Parvati
+babhaleshwar waluj 2 | S on=1: Deogaon Rangari; 2: Bhenda
 babhaleshwar chalisgaon 1 | S
 chalisgaon dhule 1 | S
 chalisgaon bhusawal2 2 | S ?
-waluj akola 2 | S via=Georai, Thapti Tanda, Jalna, Chikhali, Paras
+waluj akola 2 | S on=*: Georai, Thapti Tanda, Jalna, Chikhali, Paras
 akola badnera 2 | S
-badnera wardha 2 | S via=Dhamangaon, Deoli
-badnera ambazari 1 | S via=Amravati, Karanja
+badnera wardha 2 | S on=1: Dhamangaon; 2: Deoli
+badnera ambazari 1 | S on=1: Amravati, Karanja
 koradi ambazari 2 | S ?
-ambazari wardha 1 | S ? via=Butibori
-wardha warora 2 | S ? via=Bhugaon
-warora chandrapur 2 | S ? via=Wani on one circuit
-girawali wardhapg 1 | S ? via=Hingoli, Pusad
-waghala badnera 1 | S ? via=Ghatodi, Pusad, Yavatmal
-karad mudshingi 2 | S via=Peth on one circuit, Wathar on the other
+ambazari wardha 1 | S ? on=1: Butibori
+wardha warora 2 | S ? on=*: Bhugaon
+warora chandrapur 2 | S ? on=2: Wani
+girawali wardhapg 1 | S ? on=1: Hingoli, Pusad
+waghala badnera 1 | S ? on=1: Ghatodi, Pusad, Yavatmal
+karad mudshingi 2 | S on=1: Peth; 2: Wathar
 mudshingi kolhapur3 2 | S ?
 kolhapur3 miraj 1 | S ?
-karad miraj 1 | S via=Kadegaon
+karad miraj 1 | S on=1: Kadegaon
 vita alkud 1 | S
-alkud miraj 1 | S via=Mhaisal
-mudshingi goa 2 | S via=Halkarni, Mahalaxmi`;
-  const nodes = Object.entries(N).map(([id, a]) => ({ id, name: a[0], kv: a[1].split(',').map(k => k === '4' ? 400 : 220), K: a[2] || null, S: a[3] || null }));
+alkud miraj 1 | S on=1: Mhaisal
+mudshingi goa 2 | S on=*: Halkarni, Mahalaxmi`;
+  const nodes = Object.entries(N).map(([id, a]) => ({ id, name: a[0], kv: a[1].split(',').map(k => k === '4' ? 400 : 220), K: !!a[2], S: a[3] || null }));
   const parse = (t, kv) => t.trim().split('\n').map(r => {
-    const [h, o = ''] = r.split(' | '), [a, b, n] = h.split(' '), i = o.indexOf('via='), f = (i < 0 ? o : o.slice(0, i)).trim().split(' ');
-    return { a, b, n: +n, kv, via: i < 0 ? '' : o.slice(i + 4), state: f.includes('plan') ? 'plan' : f.includes('open') ? 'open' : 'on', ask: f.includes('?'), only: f.includes('S') ? 'S' : f.includes('K') ? 'K' : '' };
+    const [h, o = ''] = r.split(' | '), [a, b, n] = h.split(' '), via = (o.match(/via=(.*)$/) || [])[1] || '', o2 = o.replace(/ ?via=.*$/, ''), st = (o2.match(/on=(.*)$/) || [])[1], f = o2.replace(/ ?on=.*$/, '').split(' ');
+    const on = st ? st.split('; ').map(x => { const [c, l] = x.split(': '); return { c: c === '*' ? 0 : +c, names: l.split(', ') }; }) : [];
+    return { a, b, n: +n, kv, via, on, state: f.includes('plan') ? 'plan' : f.includes('open') ? 'open' : 'on', ask: f.includes('?'), only: f.includes('S') ? 'S' : f.includes('K') ? 'K' : '' };
   });
   const lines = [...parse(L4, 400), ...parse(L2, 220)];
+  // LILOs that are not charged yet: the line they will cut into stays as it is until then
+  const LILO = [{ at: 'kallam', a: 'karjat', b: 'girawali', kv: 400 }, { at: 'supa', a: 'bhose', b: 'ahilyanagar', kv: 220 }];
+  // LILOs already in service, as drawn on the Karjat 400 kV sheet
+  const LOOPED = { karjat: 'both circuits of Girawali to Lonikand II', chakan: 'one circuit of Lonikand I to Pune PG', kharghar: 'one circuit of Kalwa to Pune PG', jejuri: 'the Lonikand I to Karad line' };
   const byId = Object.fromEntries(nodes.map(n => [n.id, n]));
   /** What one view shows. */
   function view(v) { const ns = nodes.filter(n => n[v]); return { nodes: ns, lines: lines.filter(l => (!l.only || l.only === v) && byId[l.a][v] && byId[l.b][v]) }; }
-  return { nodes, lines, byId, view };
+  return { nodes, lines, byId, view, LILO, LOOPED };
 });

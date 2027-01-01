@@ -2,12 +2,11 @@
 
 Static site on GitHub Pages. No build step: every push to `main` goes live.
 
-- **Line desk** (`#/`): pick the tripped line, enter the fault locator distance, see the LMSD section, who to call,
-  the approximate spot and its weather. `#/line/girawali/42` opens a line at 42 km.
+- **Line desk** (`#/`): pick a line, see its route, its LMSD sections and who to call. `#/line/girawali` opens a line.
 - **Contacts** (`#/contacts`): LMSD contacts by line or person, with editing.
 - **Weather** (`#/weather`): next 24 hours on each line and 16 days for each substation.
 - **Substations** (`#/substations`): positions, with CSV and KML downloads.
-- **Grid diagram** (`grid.html`): simplified 400 kV and 220 kV connections, for the Karjat network (`#karjat`) or the
+- **Grid diagram** (`grid.html`): 400 kV side and 220 kV side as bus-bar sheets for the Karjat network (`#karjat`) or the
   main corridors of Maharashtra (`#maharashtra`). Add `/jeur` and so on to open on one substation.
 - **Network & Outage** (`network.html`): load shift when lines or ICTs trip.
 
@@ -18,11 +17,13 @@ Old links (`#/lmsd`, `#/statewide`, `#/maintenance`, `#/teams`, `#/coordinates`)
 | File | What it holds |
 |---|---|
 | `data.js` | Substations, routes, the maintenance register, starting contacts, `CONTACTS_API` |
-| `geo.js` | Point at a distance, LMSD at a distance, and how far off the point can be |
+| `geo.js` | Distances and points along the drawn route |
 | `contacts.js`, `code.gs` | Saving contacts in the browser, and in the shared Google Sheet |
 | `weather.js` | Open-Meteo forecast and the watch levels (our own choice, not MSETCL limits) |
 | `desk.js`, `pages.js`, `lines.css` | The pages |
-| `grid-data.js`, `grid.js`, `grid.css` | The Grid diagram: substations, lines and sources, then drawing |
+| `grid-data.js` | The Grid diagram: substations, lines, stations on one circuit, LILOs and sources |
+| `grid-bars.js` | Where each bus bar and circuit of the Karjat network is drawn, in the style of the Karjat Grid Connectivity sheets |
+| `grid.js`, `grid.css` | Drawing both views |
 | `shell.js` | Menu, top bar, day/dark, animations and search, used by every page |
 | `assets/vendor` | Leaflet 1.9.4 and jsPDF 2.5.1 |
 
@@ -39,10 +40,9 @@ Without this step, edits stay in the browser where they were made.
 
 Anyone can read the list. Only people with the PIN can change it. Each save keeps the previous list in the "History" tab.
 
-## Limits of the fault position
+## Line routes
 
-- Routes are drawn from line lengths and a few known points, not from tower surveys. The shaded area is where the
-  tower can be, going by length alone.
+- Routes on the map are approximate: drawn from line lengths and a few known points.
 - Register lengths to correct: Shirsuphal (19.84 km, but the straight line is 23.5 km), Lonikand II (equals the straight
   line beyond the tee) and Bhose / Belwandi (40.7 km, but the drawn route is 66 km).
 - Teams on Karjat - Girawali were matched to its three sections by their order in the register.

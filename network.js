@@ -3,7 +3,8 @@
   'use strict';
   const M = window.NetModel, $ = s => document.querySelector(s), NS = 'http://www.w3.org/2000/svg';
   const KEY = 'karjatLoading_v1'; // readings stay in this browser only
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let calm = !Lines.moving();
+  addEventListener('lines:look', () => { calm = !Lines.moving(); wake(); });
   const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
   const f0 = n => Math.abs(Math.round(n)).toLocaleString('en-IN');
 
@@ -30,6 +31,7 @@
   M.LINES.forEach(l => {
     const g = el('g', { class: 'ln v' + l.kv + (l.kind === 'ict' ? ' ict' : '') }, gL);
     const o = { l, g, base: el('path', { class: 'base' }, g), flow: el('path', { class: 'flow' }, g), hit: el('path', { class: 'hit' }, g), mw: 0, to: 0, off: 0 };
+    if (l.karjat && l.kind === 'ict') { o.sym = el('g', { class: 'xf' }); g.insertBefore(o.sym, o.hit); for (const cy of [-7, 7]) el('circle', { r: 11, cy }, o.sym); }
     if (l.karjat) o.txt = el('text', { class: 'mw' }, gT);
     g.addEventListener('pointerenter', e => showTip(l, e)); g.addEventListener('pointermove', moveTip); g.addEventListener('pointerleave', hideTip);
     g.addEventListener('click', () => { if (!moved) toggle(l.id); });
@@ -56,6 +58,7 @@
       const i = Math.max(0, Math.floor((p.length - 2) / 2)), a = p[i], b = p[i + 1];
       const t = o.l.n > 1 ? (o.l.ckt === 1 ? 0.4 : 0.6) : 0.5; o.mid = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
       if (o.l.kind === 'ict') o.mid = [(a[0] + b[0]) / 2 + (o.l.ckt === 1 ? 32 : -32), (a[1] + b[1]) / 2];
+      if (o.sym) o.sym.setAttribute('transform', `translate(${(a[0] + b[0]) / 2} ${(a[1] + b[1]) / 2})`);
       if (o.txt) { o.txt.setAttribute('x', o.mid[0]); o.txt.setAttribute('y', o.mid[1] + 4); }
     }
     M.BUSES.forEach(b => BS[b.id].g.setAttribute('transform', `translate(${pos[b.id][0]} ${pos[b.id][1]})`));
@@ -64,7 +67,9 @@
   // ---------- pan and zoom
   const FIT = { sch: [10, 0, 1620, 1030], geo: [0, -70, 1640, 1050] }, KAR = { sch: [560, 20, 760, 740], geo: [440, 200, 620, 460] };
   let vb = FIT.sch.slice(), vbTo = null, moved = false; const ptr = new Map();
-  const setVb = () => svg.setAttribute('viewBox', vb.join(' '));
+  // labels grow as the picture shrinks, so they stay readable
+  const setVb = () => { svg.setAttribute('viewBox', vb.join(' ')); const s = Math.min(svg.clientWidth / vb[2], svg.clientHeight / vb[3]); svg.style.setProperty('--lab', Math.min(1.4, Math.max(1, 0.78 / (s || 1))).toFixed(2)); };
+  addEventListener('resize', () => setVb());
   function look(v) { vbTo = v.slice(); if (calm) { vb = vbTo; vbTo = null; setVb(); } wake(); }
   function zoom(f, cx, cy) {
     const w = Math.min(3200, Math.max(220, vb[2] * f)), k = w / vb[2]; vbTo = null;
@@ -129,10 +134,11 @@
     }
     M.BUSES.forEach(b => { const c = BS[b.id].g.classList; c.toggle('dark', dark.has(b.id)); c.toggle('plan', b.planned && !st.groups.has(b.id)); c.toggle('fade', st.kv !== 'all' && String(b.kv) !== st.kv); });
     const s = $('#source');
-    s.className = 'source' + (full() ? ' real' : '');
-    s.textContent = full() ? `Using your Karjat readings${st.when ? ', saved ' + st.when : ''}. Far-end flows are still estimates.`
+    s.className = 'mx-src' + (full() ? '' : ' warn');
+    const say = full() ? `Using your Karjat readings${st.when ? ', saved ' + st.when : ''}. Far-end flows are still estimates.`
       : readCount() ? `Using ${readCount()} of ${M.KARJAT.length} Karjat readings. The rest are made-up example values.`
         : 'Example loading, not real. Enter Karjat readings under Loading before you trust any number here.';
+    s.innerHTML = Lines.icon(full() ? 'check' : 'alert') + `<span>${say}</span>`;
     outPanel(); rankPanel(); wake();
   }
   function toggle(id) {
@@ -144,7 +150,7 @@
     const [x, y] = LN[id].mid, g = el('g', { transform: `translate(${x} ${y})` }, gX);
     if (calm) { g.remove(); return; }
     for (let i = 0; i < 9; i++) {
-      const a = i * 0.7, r = 20 + (i % 3) * 12, p = el('path', { class: 'spark', d: `M0 0L${Math.cos(a + 0.3) * r * 0.5} ${Math.sin(a + 0.3) * r * 0.5}L${Math.cos(a) * r} ${Math.sin(a) * r}` }, g);
+      const a = i * 0.7, r = 20 + (i % 3) * 12, p = el('path', { class: 'zap', d: `M0 0L${Math.cos(a + 0.3) * r * 0.5} ${Math.sin(a + 0.3) * r * 0.5}L${Math.cos(a) * r} ${Math.sin(a) * r}` }, g);
       p.animate([{ opacity: 1, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1.3)', offset: 0.35 }, { opacity: 0, transform: 'scale(1.8)' }], { duration: 650, easing: 'ease-out', fill: 'forwards' });
     }
     setTimeout(() => g.remove(), 700);
@@ -178,7 +184,7 @@
     const r = sim.res[id], l = M.byId[id], out = st.out.has(id), p = out ? 0 : pct(id, r.after), b = r.before === undefined ? null : pct(id, r.before);
     const range = !out && Math.round(r.hi - r.lo) > 5 ? `, range ${Math.round(Math.min(Math.abs(r.lo), Math.abs(r.hi)))} to ${Math.round(Math.max(Math.abs(r.lo), Math.abs(r.hi)))}` : '';
     const crosses = !out && r.lo < 0 && r.hi > 0, rev = !out && r.before !== undefined && Math.abs(r.before) > 5 && Math.abs(r.after) > 5 && r.before * r.after < 0;
-    return `<button class="row" data-trip="${id}" aria-pressed="${out}"><span class="t"><span class="nm">${short(id)}</span><span class="v ${out ? 'ov' : cls(p)}">${out ? 'TRIPPED' : f0(r.after) + ' MW · ' + Math.round(p) + ' %'}</span></span>
+    return `<button class="el" data-trip="${id}" aria-pressed="${out}"><span class="t"><span class="nm">${short(id)}</span><span class="v ${out ? 'ov' : cls(p)}">${out ? 'TRIPPED' : f0(r.after) + ' MW · ' + Math.round(p) + ' %'}</span></span>
       <span class="meter ${cls(p)}" style="display:block"><i style="width:${Math.min(100, p)}%"></i>${b === null ? '' : `<u style="left:${Math.min(99, b)}%"></u>`}</span>
       <small>${out ? 'Tap to restore' : `${dirText(l, r.after)}${st.out.size || st.groups.size ? (r.before === undefined ? '' : `, was ${f0(r.before)} MW`) : ''}${crosses ? ', direction uncertain' : range}${rev ? ', direction reversed' : ''} [${confidence(id)}]`}</small></button>`;
   }
@@ -200,9 +206,9 @@
     const focus = document.activeElement && document.activeElement.dataset, keep = focus && (focus.trip ? `[data-trip="${focus.trip}"]` : focus.group ? `[data-group="${focus.group}"]` : '');
     const other = [...st.out].filter(id => !M.byId[id].karjat);
     $('#p-out').innerHTML = `${msg ? `<p class="bal" role="status">${msg}</p>` : ''}<div class="verdict ${k}" aria-live="polite"><b>${h}</b><span>${t}</span></div>
-      <div class="chips">${P.map(([n, ids]) => `<button class="chip ${ids.length === st.out.size && ids.every(i => st.out.has(i)) ? 'on' : ''}" data-set="${ids.join(',')}">${n}</button>`).join('')}${st.out.size ? '<button class="chip" data-clear>Restore all</button>' : ''}</div>
-      ${other.length ? `<h2>Tripped elsewhere</h2>${other.map(id => `<button class="row" data-trip="${id}"><span class="t"><span class="nm">${short(id)}</span><span class="v ov">TRIPPED</span></span><small>Tap to restore</small></button>`).join('')}` : ''}
-      <h2>Karjat elements</h2><p>Bar is loading now. White mark is before the trip.</p>${act.map(rowHtml).join('')}
+      <div class="chips">${P.map(([n, ids]) => `<button class="btn sm ${ids.length === st.out.size && ids.every(i => st.out.has(i)) ? 'on' : ''}" data-set="${ids.join(',')}">${n}</button>`).join('')}${st.out.size ? '<button class="btn sm pri" data-clear>Restore all</button>' : ''}</div>
+      ${other.length ? `<h2>Tripped elsewhere</h2>${other.map(id => `<button class="el" data-trip="${id}"><span class="t"><span class="nm">${short(id)}</span><span class="v ov">TRIPPED</span></span><small>Tap to restore</small></button>`).join('')}` : ''}
+      <h2>Karjat elements</h2><p>Bar is loading now. The upright mark is before the trip.</p>${act.map(rowHtml).join('')}
       <h2>Not charged yet</h2>${M.GROUPS.map(g => `<label class="sw"><input type="checkbox" data-group="${g.id}" ${st.groups.has(g.id) ? 'checked' : ''}><span>${g.name}<small>${g.note}</small></span></label>`).join('')}`;
     if (keep) { const e = $('#p-out ' + keep); if (e) e.focus({ preventScroll: true }); }
   }
@@ -229,7 +235,7 @@
       ${M.KARJAT.map(f).join('')}<div id="bal" class="bal" role="status"></div>
       <h2>Voltage and ratings</h2><p>Leave blank to use the typical value shown.</p>
       ${s('v400', '400 kV bus voltage (kV)', 400)}${s('v220', '220 kV bus voltage (kV)', 220)}${s('pf', 'Power factor', 0.98)}${s('l400', '400 kV line rating (MVA)', 874)}${s('l220', '220 kV line rating (MVA)', 213)}${s('ict', 'ICT rating (MVA)', 501)}
-      <div class="acts"><button class="btn main" id="save">Use these readings</button><button class="btn" id="wipe">Clear readings</button></div>`;
+      <div class="acts"><button class="btn pri" id="save">Use these readings</button><button class="btn" id="wipe">Clear readings</button></div>`;
     balance();
   }
   function formRead() {
@@ -259,9 +265,9 @@
 
   function rankPanel() {
     const c = M.rank(prep, [...st.groups], st.depth, st.set).slice(0, st.depth === 1 ? 20 : 15);
-    $('#p-rank').innerHTML = `<div class="seg" role="group" aria-label="Outage size" style="width:max-content;margin-bottom:12px"><button data-depth="1" aria-pressed="${st.depth === 1}">One element</button><button data-depth="2" aria-pressed="${st.depth === 2}">Two elements</button></div>
+    $('#p-rank').innerHTML = `<div class="seg" role="group" aria-label="Outage size"><button data-depth="1" aria-pressed="${st.depth === 1}">One element</button><button data-depth="2" aria-pressed="${st.depth === 2}">Two elements</button></div>
       <p>Ranked by the highest loading left on any Karjat element${full() ? '' : ', using example loading'}. Tap a case to see it.</p>
-      ${c.map(x => `<button class="row" data-case="${x.out.join(',')}"><span class="t"><span class="nm">${x.out.map(short).join(' + ')}</span><span class="v ${cls(x.worst.pc)}">${Math.round(x.worst.pc)} %</span></span>
+      ${c.map(x => `<button class="el" data-case="${x.out.join(',')}"><span class="t"><span class="nm">${x.out.map(short).join(' + ')}</span><span class="v ${cls(x.worst.pc)}">${Math.round(x.worst.pc)} %</span></span>
       <small>Then highest: ${short(x.worst.id)}, ${f0(x.worst.mw)} MW${x.over > 1 ? `. ${x.over} overloaded` : ''}${x.dark.length ? `. ${x.dark.map(d => M.BUSES[M.busIx[d]].name).join(', ')} loses supply` : ''}</small></button>`).join('')}`;
   }
   $('#p-rank').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.depth) { st.depth = +b.dataset.depth; rankPanel(); $(`#p-rank [data-depth="${st.depth}"]`).focus(); } else { apply(b.dataset.case.split(',')); tab('out'); } });
@@ -288,6 +294,13 @@
   const mid = f => zoom(f, vb[0] + vb[2] / 2, vb[1] + vb[3] / 2);
   $('#zIn').onclick = () => mid(0.75); $('#zOut').onclick = () => mid(1.33); $('#zFit').onclick = () => look(FIT[st.view]); $('#zKar').onclick = () => look(KAR[st.view]);
 
+  Lines.items = () => M.KARJAT.map(id => ({ ic: 'flash', label: `${st.out.has(id) ? 'Restore' : 'Trip'} ${short(id)}`, run: () => toggle(id) }));
+
   calibrate(); layout(); setVb(); loadPanel(); checkPanel(); update();
-  if (innerWidth < 700) { vb = KAR.sch.slice(); setVb(); }
+  // open on the whole network, then move in to Karjat unless the user has already started
+  if (innerWidth < 700 || calm) { vb = KAR.sch.slice(); setVb(); }
+  else {
+    const t = setTimeout(() => look(KAR.sch), 1800), stop = () => clearTimeout(t);
+    for (const n of ['pointerdown', 'wheel', 'keydown']) addEventListener(n, stop, { once: true, passive: true });
+  }
 })();

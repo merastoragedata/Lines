@@ -23,6 +23,10 @@ Trip one or more lines/ICTs and see how loading shifts around 400 kV Karjat.
 - `network-model.js`: network data and DC load-flow engine. Every line carries `src`
   (`both`, `diagram`, `map`, `equiv`) saying where the connection came from.
 - `network.js`, `network.css`: the page. No libraries, no build step.
+- `shell.js`: side menu, phone tab bar, top bar, day/dark switch, animation switch and search for every page.
+- `assets/css/app.css` and `v3.css` are copied from the Karjat Energy Audit portal, so both look the same.
+  Day view is the default. To restyle, change those files there and copy them again; page-only rules are in
+  `lines.css` and `network.css`.
 - Readings typed into the page stay in that browser (`localStorage`). This repo is public:
   do not commit real loading data.
 - ICT impedance (12.70 %) is from the nameplate. Conductor ratings and reactances are typical

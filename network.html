@@ -2,32 +2,28 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Network & Outage · 400 kV Karjat</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4F7FB">
+<title>Network &amp; Outage · 400 kV Karjat</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230D9488'/%3E%3Cpath d='M13 4 6 14h5l-1 6 7-10h-5l1-6z' fill='white'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&display=swap">
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/v3.css">
 <link rel="stylesheet" href="network.css">
+<script>(function(d,g){g=function(k){try{return localStorage.getItem(k)}catch(e){}};d.dataset.theme=g('lines.theme')==='dark'?'dark':'light';d.dataset.motion=g('lines.motion')||'on'})(document.documentElement);</script>
 </head>
 <body>
-<nav class="topnav" aria-label="Main">
-  <a class="brand" href="index.html"><span class="brand-dot"></span>400 kV Karjat Portal</a>
-  <div class="nav-links">
-    <a href="index.html">Lines home</a>
-    <a href="index.html#/statewide">Statewide</a>
-    <a href="network.html" class="active" aria-current="page">Network &amp; Outage</a>
-    <details class="other"><summary>Other pages</summary><div><a href="https://merastoragedata.github.io/trial/">Diagnostic Portal</a></div></details>
-  </div>
-</nav>
-<main>
-  <header class="head">
-    <h1>What happens if a line trips?</h1>
-    <p>Tap any line or ICT to trip it. Flows shift to the remaining paths.</p>
-    <p id="source" class="source" role="status"></p>
-  </header>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="shell">
+<aside class="side" id="side" aria-label="Main navigation"></aside>
+<main class="main nx enter" id="main">
+  <header class="top" data-top="What happens if a line trips?" data-sub="Tap any line or ICT to trip it. Flows shift to the remaining paths."></header>
+  <div id="source" class="mx-src" role="status"></div>
 
   <div class="work">
-    <section class="stage" aria-label="Network diagram">
-      <div class="bar">
+    <section class="card stage" aria-label="Network diagram">
+      <div class="tools">
         <div class="seg" role="group" aria-label="View">
           <button id="vSch" aria-pressed="true">Schematic</button><button id="vGeo" aria-pressed="false">Map position</button>
         </div>
@@ -35,7 +31,7 @@
           <button id="kAll" aria-pressed="true">All</button><button id="k400" aria-pressed="false">400 kV</button><button id="k220" aria-pressed="false">220 kV</button>
         </div>
         <span class="sp"></span>
-        <button id="zOut" class="ib" aria-label="Zoom out">−</button><button id="zIn" class="ib" aria-label="Zoom in">+</button><button id="zKar" class="tb">Karjat</button><button id="zFit" class="tb">Fit all</button>
+        <span class="zm"><button id="zOut" class="btn sm ic" aria-label="Zoom out">−</button><button id="zIn" class="btn sm ic" aria-label="Zoom in">+</button><button id="zKar" class="btn sm">Karjat</button><button id="zFit" class="btn sm">Fit all</button></span>
       </div>
       <svg id="net" role="img" aria-label="400 kV and 220 kV network around Karjat. Use the element list beside it to trip lines from the keyboard."></svg>
       <div id="tip" class="tip" hidden></div>
@@ -46,7 +42,7 @@
       </div>
     </section>
 
-    <aside class="side">
+    <aside class="card panel">
       <div class="tabs" role="tablist" aria-label="Panels">
         <button role="tab" id="t-out" aria-controls="p-out" aria-selected="true">Outage</button>
         <button role="tab" id="t-load" aria-controls="p-load" aria-selected="false" tabindex="-1">Loading</button>
@@ -60,7 +56,7 @@
     </aside>
   </div>
 
-  <details class="method">
+  <details class="card method">
     <summary>How this is calculated, and what it cannot tell you</summary>
     <ul>
       <li>It is a DC load flow: real power only, 1.0 pu voltage, no losses. The ICTs use your nameplate impedance (12.70 %). Line impedances and ratings are typical values for the conductor type.</li>
@@ -70,8 +66,11 @@
       <li>Do not use it for switching decisions. Confirm with SLDC or a full load-flow study.</li>
     </ul>
   </details>
+<footer class="foot">Working reference built from prepared diagrams and the MSETCL power map of 25.09.2025. Not an official MSETCL system.</footer>
 </main>
-<footer>Working reference built from prepared diagrams and the MSETCL power map of 25.09.2025. Not an official MSETCL system.</footer>
+<nav class="tabbar" id="tabbar" aria-label="Main"></nav>
+</div>
+<script src="shell.js"></script>
 <script src="network-model.js"></script>
 <script src="network.js"></script>
 </body>

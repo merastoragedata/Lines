@@ -45,10 +45,8 @@
     { sec: 'Network study' },
     { id: 'grid', href: 'grid.html', label: 'Grid diagram', ic: 'grid' },
     { id: 'network', href: 'network.html', label: 'Network & Outage', ic: 'sld' },
-    { id: 'diagnostic', href: 'https://merastoragedata.github.io/trial/', label: 'Diagnostic Portal', ic: 'gauge2', other: true },
-    { id: 'energy', href: 'https://merastoragedata.github.io/energy-audit/', label: 'Energy Audit', ic: 'bolt', other: true },
   ];
-  const pages = NAV.filter(n => n.id), others = NAV.filter(n => n.other), TABS = [['home', 'Line desk'], ['grid', 'Grid'], ['network', 'Outage'], ['contacts', 'Contacts']];
+  const pages = NAV.filter(n => n.id), TABS = [['home', 'Line desk'], ['grid', 'Grid'], ['network', 'Outage'], ['contacts', 'Contacts']];
   const here = () => { const f = location.pathname.match(/(network|grid)\.html$/); if (f) return f[1]; const h = location.hash.replace(/^#\/?/, '').split('/')[0]; return pages.some(p => p.id === h) ? h : 'home'; };
   const link = n => `<a href="${n.href}" data-id="${n.id}">${icon(n.ic)}<span>${esc(n.label)}</span></a>`;
 
@@ -90,7 +88,7 @@
     document.addEventListener('keydown', key); document.body.append(m); mount(m, close); ($('input,a,button', m) || m.firstElementChild).focus(); return close;
   }
   function moreSheet() {
-    modal(`<div class="sheet"><div class="grab" aria-hidden="true"></div><h3>Other pages</h3><div class="sheet-g two">${others.map(n => link(n).replace('<a ', '<a data-close ')).join('')}</div><h3>All pages</h3><div class="sheet-g">${pages.filter(n => !n.other).map(n => link(n).replace('<a ', '<a data-close ')).join('')}</div>
+    modal(`<div class="sheet"><div class="grab" aria-hidden="true"></div><h3>All pages</h3><div class="sheet-g">${pages.map(n => link(n).replace('<a ', '<a data-close ')).join('')}</div>
       <div class="row" style="gap:8px;margin-top:12px"><button class="btn" style="flex:1" data-act="theme" data-long="1"></button><button class="btn" style="flex:1" data-act="motion" data-long="1"></button></div></div>`, 'All pages', m => m.classList.add('as-sheet'));
     paint();
   }
@@ -113,8 +111,7 @@
 
   // ---------- frame
   $('#side').innerHTML = `<div class="side-in"><div class="brand"><div class="logo">${icon('bolt')}</div><div><b>Karjat 400 kV</b><small>Lines</small></div></div>
-    <nav class="nav" aria-label="Pages"><span class="ind" aria-hidden="true"></span>${NAV.filter(n => !n.other).map(n => n.sec ? `<div class="sec">${n.sec}</div>` : link(n)).join('')}</nav>
-    <nav class="others" aria-label="Other pages"><div class="sec">Other pages</div>${others.map(link).join('')}</nav></div>`;
+    <nav class="nav" aria-label="Pages"><span class="ind" aria-hidden="true"></span>${NAV.map(n => n.sec ? `<div class="sec">${n.sec}</div>` : link(n)).join('')}</nav></div>`;
   $('#tabbar').innerHTML = TABS.map(([id, label]) => link({ ...pages.find(p => p.id === id), label })).join('') + `<a href="#" role="button" data-act="more" data-id="more">${icon('menu')}<span>More</span></a>`;
   function mark() {
     const id = here(), tab = TABS.some(t => t[0] === id) ? id : 'more'; document.body.dataset.page = id;
